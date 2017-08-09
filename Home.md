@@ -12,4 +12,4 @@ Acá vamos a ir dejando apuntes colaborativos tomados durante los encuentros, pa
 
 Estos son los posibles temas (y sus dependencias) a cubrir en el taller:
 
-![Temas y Dependencias](https://drive.google.com/file/d/0B6Ue6tyG6DArZ3h0dVVuckF3cFk/view?usp=sharing)
+[[images/temas.jpg]]
