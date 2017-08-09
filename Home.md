@@ -8,6 +8,12 @@ Acá vamos a ir dejando apuntes colaborativos tomados durante los encuentros, pa
 
 * [[Encuentro 01: Intro General|Intro General]]
 
+## Projectos relevantes
+
+Todo el código de referencia del taller se puede encontrar en [el grupo de Github](https://github.com/uqbar-taller-de-lenguajes). Algunos de los proyectos relevantes son:
+
+* [Template de Projecto](https://github.com/uqbar-taller-de-lenguajes/stub-js-project): Este es un stub pre-configurado para trabajar con las herramientas propuestas por el taller. Pueden descargarlo y usarlo como template para sus proyectos de parsers.
+
 ## Roadmap
 
 Estos son los posibles temas (y sus dependencias) a cubrir en el taller:
