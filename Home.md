@@ -1,1 +1,9 @@
-# # Welcome to the taller-2017 wiki!
+# Taller de Lenguajes 2017
+
+Wiki de referencia para el Taller de Lenguajes (versión 2017) de la fundación Uqbar.
+
+## Resumen de Encuentros
+
+Acá vamos a ir dejando apuntes colaborativos tomados durante los encuentros, para que los completemos y discutamos entre todos.
+
+* [[Encuentro 1|Encuentro 01]]
