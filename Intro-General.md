@@ -1,88 +1,124 @@
-¿Por qué JS?
-- Está en todos lados, en los últimos años surgieron un montón de lenguajes que se compilan a JS.
-- Desde hace un tiempo que JS está incorporando cosas funcionales, y el enfoque funcional es muy útil para trabajar con un pipeline.
-- Más fácil y sin tanto bajage teórico como otros lenguajes funcionales.
+## Aclaraciones antes de empezar
 
-Cosas a las que le apuntamos:
-- Construcción de un lenguaje desde un enfoque ingenieril, apuntado al uso, sin tal vez aprender tooooda la teoría de fondo. Aprendiendo sobre la marcha aquello que sea necesario.
-- Ir haciendo cosas que resulten de interés y que sean compartidas.
+**Objetivos a los que apuntamos**:
+- Aprender a construir las herramientas que definen un lenguaje, desde un enfoque práctico, aprendiendo sobre la marcha la teoría que sea necesaria.
+- Direccionar el contenido del Taller de acuerdo al interés de los participantes.
 
----
+**¿Por qué JS?**
+- Desde hace un tiempo que JS está incorporando conceptos funcionales, y el enfoque funcional es muy útil para trabajar el pipeline de transformaciones de un compilador.
+- Corre en todos lados, cada vez hay más lenguajes que se compilan a JS.
+- Es un lenguaje con poco background teórico y una metáfora fácil, lo que nos permite empezar a trabajar sin demorarnos.
 
-Teoría básica como para empezar a hablar...
+## Conceptos básicos como para empezar a hablar...
 
-Sintaxis: cómo se escribe en el lenguaje.
-Semántica: carga de intención de la mano de las palabras que forman parte del lenguaje.
+**Sintaxis**: El la forma cómo el lenguaje se escribe. Describe los términos válidos en el lenguaje y cómo se combinan.
 
-Un lenguaje no es un programa, sino que tiene una sintaxis y una semática que luego puede ser implementado de diversas formas. Ej Ruby y ECMA Script son ideas/contratos que luego fueron implementados de distintas formas.
+**Semántica**: Es el significado asociado a los términos del lenguaje y la forma en que se interpretan.
 
-El compilador es aquel que toma el código fuente, escrito en el lenguaje que nos haga más felices, y lo traduce a código máquina para que pueda ser ejecutado.
+Un lenguaje no se construye: no es un programa, sino una idea. Puede formalizarse una *sintaxis* y una *semántica* pero cuando uno habla de *implementar* un lenguaje se refiere generalmente a implementar las herramientas que permiten definir programas en él (compiladores, chequeadores de tipos, IDEs, etc.).
 
-Hay una serie de pasos bien conocidos que forman parte del proceso de compilación: validar que el programa construído tiene sentido, generar una construcción intermedia que sea una abstracción más interesante que una secuencia de caracteres pero de más alto nivel que el código de máquina (Abstract Syntax Tree, AST para los amigos).
+Por ahora vamos a centrarnos en construir un **compilador**: un programa que toma como input el código fuente y lo traduce a código máquina para que pueda ser ejecutado.
 
-Parser: programa que toma código fuente y genera un AST.
+El proceso de compilación implica, en general, seguir una serie de pasos comunes:
+- Partir el input en porciones manejables.
+- Transformar esas porciones de texto a estructuras de datos sobre las que sea más fácil trabajar, por ejemplo un Abstract Syntax Tree (o AST).
+- Validar que el programa leído tenga sentido y analizar el scope de sus definiciones.
+- Combinar ese programa con sus dependencias y relacionar sus partes.
+- Llevar esa representación intermedia a algo que pueda ser ejecutado.
+
+La combinación de esos dos primeros bullets suele abstraerse en un programa independiente denominado **Parser**.
+
+### Parsers
+
+Hablando mal y pronto, un parser es un programa que toma código fuente y genera una representación intermedia (normalmente un AST).
 
 Una expresión como la siguiente:
-`(2+3)*5`
 
-Podría parsearse para generar un AST como el siguiente:
 ```
-*
-|-> +
-    |-> 2
-    |-> 3
-|-> 5
+(2 + 3) * 5
 ```
 
-Otra forma tradicional de trabajar es separar el mecanismo de parseo en dos partes:
-- Lexer/tokenizer: toma el string y lo parte en cosas más chiquitas y manejables, que serían los tokens.
-- Se toma lo que escupe el lexer y se genera el AST.
+Podría fácilmente interpretarse como un árbol donde la operación principal (`*`) tiene cómo hijos los árboles formados por las expresiones que conforman sus dos argumentos (`2+3` y `5`). Dicho árbol puede representarse cómodamente representando sus nodos como estructuras:
 
-También existen formas más avanzadas de trabajar como los parser combinators.
+```
+{
+  tipo: 'multiplicación',
+  argIzq: {
+    tipo: 'suma',
+    argIzq: { tipo: 'literal', valor: 2 },
+    argDer: { tipo: 'literal', valor: 3 }
+  },
+  argDer: { tipo: 'literal', valor: 5 }
+```
 
-Lo que vamos a estar usando es directamente una herramienta que toma como entrada la gramática, y a partir de eso se parsea el código para generar el AST.
+Esta forma de representación es fácil de recorrer y analizar y transformar, con lo cual resulta un una entrada muy conveniente para los siguientes pasos de compilación, o cualquier otro programa que necesite pensar sobre el código. Algunos ejemplos de esto son: 
+- Un IDE que analiza el código y ofrece refactors y navegabilidad.
+- Coloreo de sintaxis.
+- Herramientas de debug.
+- Linters y herramientas de calidad del código.
 
-Una de las gracias del AST es que, al ser un árbol, es muy fácil de recorrer y no hay ciclos, lo cual allana el camino para el proceso que tome ese AST y genere algo que pueda ser corrido.
+Es muy común dividir el trabajo del parser en dos etapas, o programas:
+- Un **Lexer** (o **Tokenizer**), que se encarga de dividir el input textual en una secuencia de *tokens*, procesando elementos triviales como los espacios y los comentarios.
+- El **Parser** propiamente dicho, que recibe esta secuencia de tokens y produce un AST.
 
-Cosas que el compilador hace a partir del AST:
-- validaciones, para asegurar que las construcciones tengan sentido
-- tipado
-- escupir algo que pueda ejecutarse
+El código del parser también puede incluir optimizaciones y chequeos.
 
-Linker: Parte del proceso de compilación que transforma el AST en algo que está bien cableado, teniendo en cuenta scopes, imports... y lo transforma en un grafo ejecutable, precalculando información para que no tenga que hacerse en ejecución. También puede incluir optimizaciones y chequeos.
+A la hora de programar existen varios enfoques conocidos sobre cómo encarar el desarrollo de un parser:
+- Herramientas (cómo [pegjs](https://pegjs.org/)), que analizan alguna representación gramatical del lenguaje y auto-generan el parser.
+- [Parser Combinators](https://en.wikipedia.org/wiki/Parser_combinator)
+- Iterar sobre el texto (Existiendo otras opciones mejores hoy en día, esto no es muy aconsejable...) 
 
-Luego la última parte de la compilación es bajar la información a código máquina (en nuestro caso eso sería pueda correr en el browser mediante el intérprete de javascript - no nos interesa entrar en detalle de si un lenguaje se categoriza como compilado o interpretado). En esta última parte es donde está el peso de la semántica, ya que es donde se determina qué hay que hacer cuando se ejecuta.
 
-A veces se hacen concesiones en la sintaxis, siendo más abarcativa de lo que realmente queremos admitir como válido, teniendo en cuenta que alguno de los procesos posteriores rechace algunas de esas cosas una vez que ya se tiene la estructura intermedia contruída.
+### Linkers
 
-Ejemplos de herramientas cotidianas que se basan en la información intermedia
--Un buen IDE trata de encontrar todos los errores posibles de compilación de una sola vez para que puedan ser corregidos más fácil, que se hace mediante un just in time compiler que trabaja sobre porciones del programa.
--Coloreo de sintaxis
--Linter: algo que revisa el código y hace sugerencias, sobre cosas que no son errores.
+Parte del proceso de compilación es transformar el AST en algo que esté bien cableado, teniendo en cuenta scopes de definiciones, imports y relaciones cíclicas.
 
-Como punto de partida vamos a arrancar por un parser, no necesariamente para llegar a un AST (que también es un lenguaje, sólo que no es un texto). Por ejemplo, podríamos parsear JSON o código morse. Luego vamos a tratar de ir avanzando de a poquito hacia la otra punta del proceso de compilación.
+Si bien las fuentes académicas discrepan sobre si el término **Linker** aplica exclusivamente a la interconexión de librerías y fuentes o incluye también otro tipo de transformaciones/controles, por simplicidad, nosotros vamos a llamarle **Linker** a un programa que recibe uno o más ASTs y materializa y controla las relaciones entre ellos.
 
------
 
-Acá tenemos un par de definiciones de lenguajes por comprensión:
+### Validador
 
-L1 = {aᴺ / n pertenece a los naturales positivos sin el 0} => Es un **lenguaje regular**
+Ciertos aspectos de las reglas que conforman la sintáxis de un lenguaje no pueden ser validados solamente con su gramática. Es posible también hacer a veces ciertas concesiones en la definición gramatical, siendo más abarcativa de lo que realmente queremos admitir como válida, en pos de mantener definiciones más simples.
 
-L2 = {aᴺbᴺ / n pertenece a los naturales positivos} => Es un **lenguaje independiente del contexto**
+Estos controles sobre la validez del programa escrito pueden realizarse directamente sobre la estructura intermedia.
 
-L3 = {aᴺbᴺcᴺ / n pertenece a los naturales positivos} => Es un **lenguaje dependiente del contexto**
+
+### Compilador
+
+La última etapa del proceso de compilación (a la cual muchas veces se le asigna el nombre mismo del proceso) es bajar la información representada en el AST linkeado y validado a código máquina u otra representación ejecutable. Es este último programa el que carga con modelar la mayor parte de la semántica, ya que es el qué determina qué hay que hacer cuando se ejecuta.
+
+
+## Definiciones de Lenguajes
+
+Acá tenemos un par de definiciones de lenguajes, por comprensión:
+
+```
+L1 = {aᴺ / donde n pertenece a los naturales positivos sin el 0}  // lenguaje regular
+
+L2 = {aᴺbᴺ / donde n pertenece a los naturales positivos}         // lenguaje independiente del contexto
+
+L3 = {aᴺbᴺcᴺ / donde n pertenece a los naturales positivos}       // lenguaje dependiente del contexto
+```
 
 Con L1 podemos decir que aaa es una palabra válida, con L2 podemos decir que aabb es una palabra válida pero abb no lo es.
 
-Lenguaje regular: es un lenguaje formal que puede ser definido por una gramática regular. Esto significa que puede definirse usando terminales (a), o unión de terminales (a|b), o una secuencia de terminales (ab), o una secuencia de 0 a n de un terminal (a*) aka clausura de Kleene. Luego esto mismo puede extenderse a cosas como que la unión de dos lenguajes regulares es un lenguaje regular y cosas como esas.
+### Lenguaje regular
+Es un lenguaje formal que puede ser definido por una gramática regular. Esto significa que cada término puede definirse usando:
+- terminales `a`
+- unión de términos `a|b`
+- secuenciamiento de términos `ab`
+- la repetición de un término un número finito de veces (o clausura de Kleene) `a*`
 
 L1 puede escribirse con la expresión regular: aa* que también se puede escribir como a+
 
 L2 no es regular, no hay forma de escribir una expresión regular que pueda validar que la secuencia de a y la secuencia de b son de la misma longitud. Es independiente del contexto porque puede definirse con una gramática independiente del contexto.
 
-Gramática: conjunto de reglas con cierta forma conocida
--No terminales: con mayúscula
--Terminales: con minúscula
+### Gramática
+
+Vamos a tomar una definición laxa y decir que una gramática es un conjunto de reglas sobre cómo se conforma una sintáxis.
+
+- No terminales: con mayúscula
+- Terminales: con minúscula
 
 Basándose en reemplazos con reglas de gramática, luego de una cantidad finita de aplicaciones, si se llega sólo a terminales se llega a la gramática.
 
