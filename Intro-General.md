@@ -49,9 +49,10 @@ Podría fácilmente interpretarse como un árbol donde la operación principal (
     argDer: { tipo: 'literal', valor: 3 }
   },
   argDer: { tipo: 'literal', valor: 5 }
+}
 ```
 
-Esta forma de representación es fácil de recorrer y analizar y transformar, con lo cual resulta un una entrada muy conveniente para los siguientes pasos de compilación, o cualquier otro programa que necesite pensar sobre el código. Algunos ejemplos de esto son: 
+Esta forma de representación es fácil de recorrer y analizar y transformar, con lo cual resulta una entrada muy conveniente para los siguientes pasos de compilación, o cualquier otro programa que necesite pensar sobre el código. Algunos ejemplos de esto son: 
 - Un IDE que analiza el código y ofrece refactors y navegabilidad.
 - Coloreo de sintaxis.
 - Herramientas de debug.
@@ -147,27 +148,25 @@ HC -> BC
 
 Lo importante es que manejemos expresiones regulares (para cosas típicas como por ejemplo identificadores y para porciones de nuestros problemas) por una cuestión de simplicidad, y gramáticas independientes del contexto (porque por ejemplo si querés tener paréntesis que abren y cierran la expresión regular no sirve).
 
----
+## Para el próximo encuentro
 
-La próxima empezaríamos a **hacer** cosas, así que hay que traer compu con:
+### Armado de ambiente
+
+La próxima empezaríamos a **hacer** cosas, así que hay que traer las notebooks con las siguientes herramientas ya preparadas:
 - node, para poder correr javascript en el escritorio
 - npm o yarn, para manejar dependencias
+- vscode (IDE recomendado, no editor de texto)
 - babel, para poder transpilar a versiones más viejas de javascript y poder usar todos los chiches copados de las nuevas versiones de ECMAscript, por ejemplo para construcción y deconstrucción de arrays y objetos
 - mocha (runner de tests) y chai (dice cómo escribirlos)
-- vscode (IDE recomendado, no editor de texto)
 - peg.js, que convierte un archivo con definición de gramática a un parser (ver ejemplo de Wollok)
 
-Vamos a subir un repo de base con las dependencias que ya incluyen las mencionadas en esa lista.
+Los últimos 3 ítems de la lista son dependencias que se incorporan en cada proyecto. Para simplificar, armamos un [repositorio con un proyecto stub](https://github.com/uqbar-taller-de-lenguajes/stub-js-project), que ya incluye todas las dependencias que hacen falta. El readme tiene una mini guía sobre cómo instalar las dependencias y correr los tests (ya sea con npm o yarn).
 
----
+### Links útiles:
+- [Babylon](https://github.com/babel/babylon) y [Babel](https://github.com/babel/babel)
+- [Ejemplo de combinación de gramáticas y regex que se usaron para definir Wollok](https://github.com/uqbar-project/wollok-js/blob/master/src/grammar.pegjs#L45)
+- [Playground para regex](https://regex101.com/)
 
-Links útiles:
-- Babylon https://github.com/babel/babylon y Babel https://github.com/babel/babel
-- Ejemplo de combinación de gramáticas y regex que se usaron para definir Wollok: https://github.com/uqbar-project/wollok-js/blob/master/src/grammar.pegjs#L45
-- Playground para regex: https://regex101.com/
-
----
-
-Referencias teóricas:
+### Referencias teóricas:
 - Primeros 3 capítulos de "Type and programming languages" de Pierce
 - Algo más práctico: Cómo está definido Estree de babel, librería que define de forma genérica el AST de ECMAScript
