@@ -162,6 +162,8 @@ La próxima empezaríamos a **hacer** cosas, así que hay que traer las notebook
 
 Los últimos 3 ítems de la lista son dependencias que se incorporan en cada proyecto. Para simplificar, armamos un [repositorio con un proyecto stub](https://github.com/uqbar-taller-de-lenguajes/stub-js-project), que ya incluye todas las dependencias que hacen falta. El readme tiene una mini guía sobre cómo instalar las dependencias y correr los tests (ya sea con npm o yarn).
 
+## Material de referencia
+
 ### Links útiles:
 - [Babylon](https://github.com/babel/babylon) y [Babel](https://github.com/babel/babel)
 - [Ejemplo de combinación de gramáticas y regex que se usaron para definir Wollok](https://github.com/uqbar-project/wollok-js/blob/master/src/grammar.pegjs#L45)
