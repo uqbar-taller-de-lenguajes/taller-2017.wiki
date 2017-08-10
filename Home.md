@@ -1,5 +1,3 @@
-<!-- --h1-title -->
-
 # Taller de Lenguajes 2017
 
 Wiki de referencia para el Taller de Lenguajes (versión 2017) de la fundación Uqbar.
