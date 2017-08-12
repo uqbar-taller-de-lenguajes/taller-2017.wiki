@@ -94,47 +94,63 @@ La última etapa del proceso de compilación (a la cual muchas veces se le asign
 Acá tenemos un par de definiciones de lenguajes, por comprensión:
 
 ```
-L1 = {aᴺ / donde n pertenece a los naturales positivos sin el 0}  // lenguaje regular
+// lenguaje regular
+L1 = {aᴺ / donde n pertenece a los naturales positivos sin el 0}
 
-L2 = {aᴺbᴺ / donde n pertenece a los naturales positivos}         // lenguaje independiente del contexto
+// lenguaje independiente del contexto
+L2 = {aᴺbᴺ / donde n pertenece a los naturales positivos}
 
-L3 = {aᴺbᴺcᴺ / donde n pertenece a los naturales positivos}       // lenguaje dependiente del contexto
+// lenguaje dependiente del contexto
+L3 = {aᴺbᴺcᴺ / donde n pertenece a los naturales positivos}
 ```
 
-Con L1 podemos decir que aaa es una palabra válida, con L2 podemos decir que aabb es una palabra válida pero abb no lo es.
+Con L1 podemos decir que `aaa` es una palabra válida, con L2 podemos decir que `aabb` es una palabra válida pero `abb` no lo es.
 
-### Lenguaje regular
+
+### Lenguajes Regulares
+
 Es un lenguaje formal que puede ser definido por una gramática regular. Esto significa que cada término puede definirse usando:
 - terminales `a`
 - unión de términos `a|b`
-- secuenciamiento de términos `ab`
+- concatenación de términos `ab`
 - la repetición de un término un número finito de veces (o clausura de Kleene) `a*`
 
-L1 puede escribirse con la expresión regular: aa* que también se puede escribir como a+
+Los lenguajes regulares pueden describirse con **Expresiones Regulares**, que extienden estas reglas con construcciones derivadas de ellas; por ejemplo, L1 puede ser descrito por la expresión regular `aa*` que es equivalente a `a+`.
 
-L2 no es regular, no hay forma de escribir una expresión regular que pueda validar que la secuencia de a y la secuencia de b son de la misma longitud. Es independiente del contexto porque puede definirse con una gramática independiente del contexto.
 
-### Gramática
+### Lenguajes Independientes del Contexto
 
-Vamos a tomar una definición laxa y decir que una gramática es un conjunto de reglas sobre cómo se conforma una sintáxis.
+Un lenguaje es independiente del contexto si puede definirse con una Gramática Independiente del Contexto. Dado que estas gramáticas son más genéricas que las Regulares, toda Gramática Regular es una Gramática Independiente del Contexto (pero no al revés).
 
-- No terminales: con mayúscula
-- Terminales: con minúscula
+L2 no es regular, así que no puede representarse con Regex; de hecho, no hay forma de escribir una expresión regular que pueda validar que la cantidad variable de a y la de b sean la misma.
 
-Basándose en reemplazos con reglas de gramática, luego de una cantidad finita de aplicaciones, si se llega sólo a terminales se llega a la gramática.
+Para describir a L2 necesitamos una gramática independiente del contexto, que son aquellas que pueden describirse con un conjunto de reglas. Estás reglas describen sustituciones de elementos *No-Terminales* por alguna combinación de elementos *Terminales* y *No-Terminales*.
 
-Si L nos representa nuestro L2, podemos definir:
-`L -> aLb | ε` (ε=vacío)
-
-Los lenguajes regulares también pueden definirse con una gramática independiente del contexto. Por ejemplo para L1:
 ```
-L -> aL
-L -> a
+R -> tX
+```
+**No terminales**: con mayúscula
+**Terminales**: con minúscula
+
+
+Basándose en reemplazos de estas reglas, si luego de una cantidad finita de aplicaciones se llega sólo a terminales, el término formado pertenece al lenguaje.
+
+Por ejemplo, podemos definir a L2 con la siguiente gramática:
+
+```
+L2 -> aL2b | ε` ( donde ε es el término vacío)
 ```
 
-Hay que tener cuidado con las recursiones a izquierda, o sea: `L -> La` tendría problemas porque genera un loop infinito al procesarla.
+Los lenguajes regulares también pueden definirse con una gramática independiente del contexto.
+```
+L1 -> aL1
+L1 -> a
+```
 
-En un lenguaje dependiente del contexto vale poner un terminal a la izquierda de la -> en la gramática, por ejemplo `bL -> a`. Esto nos lleva a cosas muy complejas en las que **no queremos caer**. Para L3 tendríamos que llegar a algo como esto:
+### Lenguajes Dependientes del Contexto
+
+En un lenguaje dependiente del contexto vale poner un terminal a la izquierda de la -> en la regla (eso es lo que llamamos el contexto), por ejemplo `bL -> a`. Por ejemplo, L3 podría definirse así:
+
 ```
 S -> aSBC | ε
 aB -> ab
@@ -146,13 +162,16 @@ HB -> HC
 HC -> BC
 ```
 
-Lo importante es que manejemos expresiones regulares (para cosas típicas como por ejemplo identificadores y para porciones de nuestros problemas) por una cuestión de simplicidad, y gramáticas independientes del contexto (porque por ejemplo si querés tener paréntesis que abren y cierran la expresión regular no sirve).
+Si bien estos lenguajes son un super-grupo de los lenguajes independientes del contexto, estas definiciones pueden volverse muy complejas. En general, la mayoría de los lenguajes de programación pueden ser descritos simplemente con gramáticas Independientes del Contexto.
+
+La moraleja es que queremos evitar pensar definiciones para nuestros lenguajes que requieran de una definición con contexto, y preferir las definiciones IC. Sin embargo, es una buena idea tener un manejo fluido de expresiones regulares para ciertas cosas (como por ejemplo identificadores y sub-porciones del lenguaje) por una cuestión de simplicidad.
+
 
 ## Para el próximo encuentro
 
 ### Armado de ambiente
 
-La próxima empezaríamos a **hacer** cosas, así que hay que traer las notebooks con las siguientes herramientas ya preparadas:
+La próxima empezamos a **hacer** cosas, así que hay que traer las notebooks con las siguientes herramientas ya preparadas:
 - node, para poder correr javascript en el escritorio
 - npm o yarn, para manejar dependencias
 - vscode (IDE recomendado, no editor de texto)
@@ -160,7 +179,8 @@ La próxima empezaríamos a **hacer** cosas, así que hay que traer las notebook
 - mocha (runner de tests) y chai (dice cómo escribirlos)
 - peg.js, que convierte un archivo con definición de gramática a un parser (ver ejemplo de Wollok)
 
-Los últimos 3 ítems de la lista son dependencias que se incorporan en cada proyecto. Para simplificar, armamos un [repositorio con un proyecto stub](https://github.com/uqbar-taller-de-lenguajes/stub-js-project), que ya incluye todas las dependencias que hacen falta. El readme tiene una mini guía sobre cómo instalar las dependencias y correr los tests (ya sea con npm o yarn).
+Los últimos 3 ítems de la lista son dependencias que se incorporan en cada proyecto. Para simplificar, armamos un [repositorio con un proyecto stub](https://github.com/uqbar-taller-de-lenguajes/stub-js-project), que ya incluye todas las dependencias que hacen falta. El README.md tiene una mini guía sobre cómo instalar las dependencias y correr los tests (ya sea con npm o yarn).
+
 
 ## Material de referencia
 
