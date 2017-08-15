@@ -18,14 +18,14 @@ El código visto durante este encuentro, las tareas y los tests para las mismas 
 - alternativamente se puede trabajar con un switch post parseo del caracter delimitado por espacios de forma más genérica, de modo que el orden ya no es importante, peeero podrían haber caracteres inválidos y hay que manejarlo
 
 ## Testing
-Los tests tienen que ser abarcativos desde el punto de vista de coverage (dada la complejidad del problema) pero mantenibles, evitando todo lo posible la redundancia entre tests. No hay que perder el foco y no testear las cosas que van más allá de la gramática (ej, si pegjs funciona como esperamos).
-Dado que el parser es autogenerado, es importante que los tests sean bien concretos, de esa forma los errores pueden identificarse más fácil sólo en base a la gramática. Y también es importante testear los casos infelices que no deberían ser parseados.
-Vale mucho la pena invertir tiempo en funciones auxiliares y cosas que simplifiquen la definición de los tests y evitar repetir la información de a qué espero que se parsee.
-El testeo de integración tiene más gracia yendo de punta a punta, con todo el proceso de compilación, más que el parseo.
+* Los tests tienen que ser abarcativos desde el punto de vista de coverage (dada la complejidad del problema) pero mantenibles, evitando todo lo posible la redundancia entre tests. No hay que perder el foco y no testear las cosas que van más allá de la gramática (ej, si pegjs funciona como esperamos).
+* Dado que el parser es autogenerado, es importante que los tests sean bien concretos, de esa forma los errores pueden identificarse más fácil sólo en base a la gramática. Y también es importante testear los casos infelices que no deberían ser parseados.
+* Vale mucho la pena invertir tiempo en funciones auxiliares y cosas que simplifiquen la definición de los tests y evitar repetir la información de a qué espero que se parsee.
+* El testeo masivo tiene más gracia yendo de punta a punta, con todo el proceso de compilación, más que solamente el parseo.
 
-Propuesta para la semana: 
+## Propuesta de trabajo para la semana
 
-1) Hacer un parser de XML para llevarlo a objetos con la siguiente forma:
+1. Hacer un parser de XML que genere un modelo análogo al utilizado por el parser de JSON que vimos:
 ```
 {
   type : '...',
@@ -33,34 +33,25 @@ Propuesta para la semana:
 }
 ```
 
-2) Lo del punto anterior pero sin tirar excepciones en las transformaciones (o sea que la gramática cubra sólo los casos válidos)
 
-3) Hacer un parser para un lenguaje que tiene:
-```
-t :-
-	true
-	false
-	if t then t else t
-```
+2. Hacer el punto anterior pero sin tirar excepciones en las transformaciones (o sea que la gramática cubra sólo los casos válidos).
 
-Ejemplo de representación con hash:
-```
-{
-  type : 'if',
-  cond: '...',
-  sisi: '...',
-  sino: '...'
-}
-```
-de modo que se puedan poner espacios en cualquier lado.
+3. Hacer un parser para un lenguaje simple, descrito por la siguiente gramática:
+  ```
+  t :-
+    true
+    false
+    if t then t else t
+  ```
+  Pensar y elegir el meta-modelo con el cual representarlo.
 
-4) Extender 3 con los números, que son o bien:
+4. Extender el lenguaje del punto anterior agregando una representación para los números:
 ```
-	0
-	succ t
-	prev t
-	isZero
+  t:-
+    ...
+    0
+    succ t
+    prev t
+    isZero
 ```
-No hace falta preocuparse porque succ y prev se usen sólo con números y no con booleanos.
-
-Recomendación: arrancar por 3 y 4.
+Notar que `succ t` y `prev t` son valores que representan números (por ejemplo, 3 se escribiría `succ succ succ 0`). No hace falta preocuparse porque `succ` y `prev` se usen sólo con números, eso sería un chequeo de tipos y vamos a considerarlo más adelante.
