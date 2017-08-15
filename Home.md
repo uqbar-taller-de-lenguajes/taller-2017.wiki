@@ -7,12 +7,15 @@ Wiki de referencia para el Taller de Lenguajes (versión 2017) de la fundación 
 Acá vamos a ir dejando apuntes colaborativos tomados durante los encuentros, para que los completemos y discutamos entre todos.
 
 * [[Encuentro 01: Intro General|Intro General]]
+* [[Encuentro 02: Parsers Simples|Parsers Simples]]
 
 ## Projectos relevantes
 
 Todo el código de referencia del taller se puede encontrar en [el grupo de Github](https://github.com/uqbar-taller-de-lenguajes). Algunos de los proyectos relevantes son:
 
 * [Template de Projecto](https://github.com/uqbar-taller-de-lenguajes/stub-js-project): Este es un stub pre-configurado para trabajar con las herramientas propuestas por el taller. Pueden descargarlo y usarlo como template para sus proyectos de parsers.
+
+* [Parsers Simples](https://github.com/uqbar-taller-de-lenguajes/tdl-simple-parser): Algunos ejemplos y tareas sencillos desarrollados con pegjs.
 
 ## Roadmap
 
