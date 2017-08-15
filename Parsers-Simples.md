@@ -1,3 +1,8 @@
+## Código
+
+El código visto durante este encuentro, las tareas y los tests para las mismas pueden encontrarse en [https://github.com/uqbar-taller-de-lenguajes/tdl-simple-parser](https://github.com/uqbar-taller-de-lenguajes/tdl-simple-parser).
+
+
 ## pegjs
 
 - se puede usar código JS entre llaves para usar después en transformaciones
