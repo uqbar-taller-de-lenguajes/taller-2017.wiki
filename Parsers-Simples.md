@@ -5,17 +5,17 @@ El código visto durante este encuentro, las tareas y los tests para las mismas 
 
 ## pegjs
 
-- se puede usar código JS entre llaves para usar después en transformaciones
-- siempre arrancamos por una regla que es equivalente al lenguaje, lo que simplifica el testeo, y la herramienta lo toma automáticamente como principal (start rule).
-- pegjs de la lata te da estructuras de listas de listas... de strings, y las transformaciones agregadas de javascript sirven para que nos de algo más conveniente
-- con esto lo que logramos es generar un string que resulte más conveniente para seguir trabajando
-- genera automáticamente metadata relativa al contexto de parseo de cada cosa
-- se puede representar el mismo lenguaje con más de una gramática
-- no trabaja sobre un lexer, por ende si hay que tener en cuenta los espacios/tabs/enters de forma libre... se parsean con una gramática bien conocida que generaliza todo y se cumple si aparecen (ya sea obligatorio u opcional). Luego hay que manualmente determinar en qué lugares deben, no deben o pueden aparecer espacios dentro de la gramática del lenguaje.
+- Se puede usar código JS entre llaves para usar después en transformaciones.
+- Siempre arrancamos por una regla que es equivalente al lenguaje, lo que simplifica el testeo, y la herramienta lo toma automáticamente como principal (start rule).
+- Pegjs de la lata te da estructuras de listas de listas... de strings, y las transformaciones agregadas de javascript sirven para que nos de algo más conveniente.
+- Con esto lo que logramos es generar un string que resulte más conveniente para seguir trabajando.
+- Pegjs genera automáticamente metadata relativa al contexto de parseo de cada cosa, que podemos insertar en el modelo.
+- Se puede representar el mismo lenguaje con más de una gramática.
+- No trabaja sobre un lexer, por ende si hay que tener en cuenta los espacios/tabs/enters de forma libre...
 
 ### Sobre el parseo de un caracter de código morse
-- es importante tener en cuenta el orden en el que se listan los patrones a matchear en el caso de que una de las cosas a parsear pueda calzar con más de un patrón
-- alternativamente se puede trabajar con un switch post parseo del caracter delimitado por espacios de forma más genérica, de modo que el orden ya no es importante, peeero podrían haber caracteres inválidos y hay que manejarlo
+- Es importante tener en cuenta el orden en el que se listan los patrones a matchear en el caso de que una de las cosas a parsear pueda calzar con más de un patrón.
+- Alternativamente se puede trabajar con un switch post parseo del caracter delimitado por espacios de forma más genérica, de modo que el orden ya no es importante, peeero podrían haber caracteres inválidos y hay que manejarlo.
 
 ## Testing
 * Los tests tienen que ser abarcativos desde el punto de vista de coverage (dada la complejidad del problema) pero mantenibles, evitando todo lo posible la redundancia entre tests. No hay que perder el foco y no testear las cosas que van más allá de la gramática (ej, si pegjs funciona como esperamos).
