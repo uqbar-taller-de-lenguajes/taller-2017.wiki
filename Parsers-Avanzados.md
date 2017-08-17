@@ -1,6 +1,6 @@
 
 
-### EN CONSTRUCCION
+### [[EN CONSTRUCCION]]
 
 ## Recapitulación rápida
 
@@ -242,6 +242,8 @@ id = [a-zA-Z_]+
 // Pensamos ahora en la precedencia
 // Ampliamos a más operadores
 // Generalizamos
+
+// Porqué add = l:mul r:(_ '+' _ add)? {return l + (r?r[3]:0)} no sirve?
 
 // exp = precedence[Max] | ...
 // precedence[N] = precedence[N-1] ( operator[N] precedence[N] )*
