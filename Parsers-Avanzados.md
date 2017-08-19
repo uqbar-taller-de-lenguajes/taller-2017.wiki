@@ -233,18 +233,111 @@ registry = '{' (id ':' expression ';')* '}'
 id = [a-zA-Z_]+
 ```
 
-## Operadores y Precedencia
+## Operadores, Asociatividad y Precedencia
 
-// Agregamos la suma y la resta
+Otro ejemplo recurrente de gramáticas recursivas son los *operadores*.
+
+Como caso de estudio, podemos plantearnos cómo podemos extender el soporte básico para números provisto por nuestro código anterior para soportar la suma de números, de forma tal de que la siguiente sea una expresión válida:
+
+```javascript
+0 + succ succ 0 + prev succ 0   // Esto es equivalente a escribir 0 + 2 + 0
+```
+
+Copiando de forma naive lo que aprendimos hasta ahora, podemos llegar a una propuesta similar a la siguiente:
+
+```javascript
+expression = operation
+operation = primaryExpression ('+' operation)?
+primaryExpression = 'if' expression 'then' expression 'else' expression
+                  / 'isZero' expression
+                  / value
+```
+
+En este modelo, planteamos que toda expresión es una adición, siendo esta todas las expresiones que no son la adición seguida, tal vez, por el operador para la suma y otra adición (es decir, cualquier expresión). Si omitimos el hecho de que esta implementación conflictuaría con la que hicimos para el acceso a registros (problema que vamos a resolver más adelante) todo parece estar en orden: La suma puede tanto operar el resultado de expresiones cómo encadenarse a otras sumas; sin embargo existen otros problemas que deberíamos tener en cuenta.
+
+
+### Asociatividad
+
+Dada una secuencia de operadores con la misma precedencia (ver más adelante) existen varias formas de interpretar cómo se combinan:
+
+* Si `a ~ b ~ c ~ d` es equivalente a `((a ~ b) ~ c) ~ d` decimos que el operador `~` **asocia a izquierda**.
+Ej: el operador de división '/' en matemática: `30 / 10 / 3 === (30 / 10) / 3  === 1 =!= 30 / (10 / 3)`
+* Si `a ~ b ~ c ~ d` es equivalente a `a ~ (b ~ (c ~ d))` decimos que el operador `~` **asocia a derecha**.
+Ej: el combinador de tipo de función en Haskell: `a -> b -> c  === a -> (b -> c)`
+* Si `~` es asociativo a izquierda **y** a derecha simplemente decimos que es **asociativo** y si no es ninguno de los dos (es decir, no puede secuenciarse) decimos que es **no-asociativo** (ej: el `<`).
+
+Es importante notar que la asociatividad no habla del *orden* en que los términos van a evaluarse, sino cómo se agrupan. Nuestro lenguaje puede trabajar con evaluación diferida o ansiosa sin que esto cambie la asociatividad de los operadores.
+
+Volviendo a nuestro ejemplo, y a pesar de que la suma es asociativa, estamos acostumbrados a que el operador `+` asocie a izquierda. Esto simplifica la lectura de los programas y facilita sobrecargar el operador para operaciones no necesariamente asociativas.
+
+Nuestro problema ahora es que la gramática `operation = primaryExpression ('+' operation)?` está asociando *a derecha*. Cómo sabemos? Bueno, si tratamos de aplicar esa regla a la expresión `0 + 0 + 0`, `primaryExpression` va a consumir el primer `0` (nuestro parámetro a izquierda), luego un operador `+` y luego **todo lo demás** cómo el parámetro de la derecha. Es decir: `0 + (0 + 0)`.
+
+Por suerte es fácil solucionar esto, haciendo una modificación sutil, aunque importante a la gramática:
+
+```javascript
+operation = primaryExpression ('+' primaryExpression)*
+```
+
+La diferencia clave ahora es que `operation` representa a toda una cadena de adiciones y puede trabajar con todas las porciones al mismo tiempo. A la hora de procesar el modelo podemos generar el árbol correcto (sea asociando a izquierda o a derecha) haciendo un fold sobre el conjunto de términos.
+
+### Precedencia
+
+Pensemos ahora cómo agregar la resta y la multiplicación a nuestro lenguaje. Una forma inmediata de hacerlo sería extender la regla que acabamos de crear para poder usar otros operadores además del '+':
+
+```javascript
+operation = primaryExpression (('+'|'-'|'*') primaryExpression)*
+```
+Esto, en principio, funciona. Expresiones como `0 + 0 * 0 - 0` son procesadas con facilidad salvo por una particularidad: Todos nuestros operadores tienen la misma **precedencia**. Esto quiere decir que, similar a lo que ocurre en lenguajes cómo Smalltalk, la única regla que rige sobre cómo se agrupan nuestros operadores es que todo operador trabaja sobre el resultado del operador que está a su izquierda. Hay quien argumenta que esto es algo positivo que contribuye a una sintaxis simple donde el programador no tiene que diferenciar el comportamiento de los operadores; sin embargo, puede resultar especialmente confuso que expresiones como `3 + 5 * 2` de como resultado `16` en lugar de `13`...
+
+La precedencia entre operadores puede parecer en primera instancia una de las partes más confusas de la gramática de un lenguaje complejo; sin embargo vamos a ver que podemos describirlos con gramáticas que responden a un patrón bastante sencillo:
+
+```javascript
+expresionesDePrecedenciaN = expresionesDePrecedenciaN-1 (operadoresDePrecedenciaN expresionesDePrecedenciaN-1)*
+```
+
+Podemos ver que, ahora mismo, nuestra gramática ya responde a este patrón definiendo dos niveles de precedencia: las expresiones "primarias" que definimos en un principio tienen una menor precedencia que la suma la resta y la multiplicación, lo cual quiere decir que las primeras van a agruparse "antes" que las últimas.
+
+Si queremos separar la multiplicación a un nivel aparte sólo tenemos que replicar el patrón:
+
+```javascript
+expression = addition
+addition = production (('+'|'-') production)*
+production = primaryExpression ('*' primaryExpression)*
+```
+
+Esto incluso nos sirve de guía para integrar los operadores con el acceso a registros: Simplemente tenemos que establecer una precedencia:
+
+```javascript
+expression = addition
+addition = production (('+'|'-') production)*
+production = registryAccess ('*' registryAccess)*
+registryAccess = primaryExpression ('.' id)*
+```
+
+Es importante notar que, para que este patrón funcione, cada nivel de precedencia debe ser capaz de matchear también un elemento perteneciente al nivel de abajo: (por ejemplo, `0` es reconocido por las reglas `expression`, `addition`, `production` y `registryAccess`; podemos considerarlo un caso base de todas ellas).
+
+### Forzando la Precedencia
+
+Nuestra gramática tiene ahora un único problema: No es posible con las reglas actuales reconocer expresiones que sigan el flujo de precedencia del lenguaje; es decir no es posible, por ejemplo, multiplicar el resultado de una suma: tanto `0 + 0 * 0` como `0 * 0 + 0` van a interpretarse como sumar el resultado de la multiplicación. Entonces qué hacemos? Lo mismo que hacíamos en matemática! Los viejos y queridos *paréntesis* sirven justamente para forzar el agrupamiento de términos que de otra forma no se habrían agrupado.
+
+Puede pensarse en los paréntesis como el menor nivel de precedencia de una expresión, anteponiéndose a todo lo demás. Siguiendo esta idea, es cuestión de agregarlos a nuestra gramática en el menor nivel posible:
+
+```javascript
+expression = addition
+addition = production (('+'|'-') production)*
+production = registryAccess ('*' registryAccess)*
+registryAccess = primaryExpression ('.' id)*
+primaryExpression = 'if' expression 'then' expression 'else' expression
+                  / 'isZero' expression
+                  / value
+                  / '(' expression ')'
+```
+
+Noten que entre los paréntesis aceptamos cualquier expresión, eso nos permite analizar el contenido desde arriba de la jerarquía de precedencia. Ah, pero esto no causa un loop infinito? No! Porque antes de volver a subir el parser busca encontrar el caracter `(`, que no depende de ningún no-terminal.
+
+La definición completa de la gramática de nuestro lenguaje quedaría así:
+
 // Charlamos de cómo se implementa. Tal vez son mensajes a los números, tal vez primitivas. A la gramática no le importa, esas son transformaciones.
-// Agregamos parentesis para agrupar terminos
-// Agregamos la multiplicación y división
-// Pensamos ahora en la precedencia
-// Ampliamos a más operadores
-// Generalizamos
 
-// Porqué add = l:mul r:(_ '+' _ add)? {return l + (r?r[3]:0)} no sirve?
-
-// exp = precedence[Max] | ...
-// precedence[N] = precedence[N-1] ( operator[N] precedence[N] )*
-// precedence[0] = '('exp')' ( operator[0] precedence[0] )*
+// tarea:
+// agregar el or y el and. donde? cómo?
