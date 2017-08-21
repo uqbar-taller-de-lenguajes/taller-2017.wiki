@@ -337,7 +337,45 @@ Noten que entre los paréntesis aceptamos cualquier expresión, eso nos permite 
 
 La definición completa de la gramática de nuestro lenguaje quedaría así:
 
-// Charlamos de cómo se implementa. Tal vez son mensajes a los números, tal vez primitivas. A la gramática no le importa, esas son transformaciones.
+```javascript
+expression = addition
+addition = production (('+'|'-') production)*
+production = registryAccess ('*' registryAccess)*
+registryAccess = primaryExpression ('.' id)*
+primaryExpression = 'if' expression 'then' expression 'else' expression
+                  / 'isZero' expression
+                  / value
+                  / '(' expression ')'
 
-// tarea:
-// agregar el or y el and. donde? cómo?
+value = booleanValue
+      / numericValue
+      / registry
+
+booleanValue = 'true'
+             / 'false'
+
+numericValue = '0'
+             / 'succ' expression
+             / 'prev' expression
+
+registry = '{' (id ':' expression ';')* '}'
+
+id = [a-zA-Z_]+
+```
+
+## Detalles de implementación
+
+Queda pendiente analizar qué debería producir cada una de estas gramáticas.
+
+Es importante notar que no es necesario crear un tipo de nodo diferente en el AST para cada regla de la gramática: Todos los operadores binarios podrían estar representados con un único tipo de nodo o, en un lenguaje con objetos, podría generarse el nodo correspondiente para el envío de un mensaje.
+
+También cabe mencionar que los paréntesis y cualquier pieza sintáctica que determine una precedencia puede ser descartada al pasar al AST, dado que la estructura del árbol ya refleja el agrupamiento de las operaciones.
+
+Pueden encontrar un ejemplo completo de este código en [el repositorio del grupo](https://github.com/uqbar-taller-de-lenguajes/tdl-advanced-parsers).
+
+### Tarea
+
+* Extender la tarea del encuentro anterior para soportar *registros* y los operadores para la *suma* y *multiplicación* como vimos recién (Si necesitan un punto de donde empezar, pueden encontrar una implementación completa de la última tarea [acá](https://github.com/uqbar-taller-de-lenguajes/tdl-simple-parser).
+* Agregar también los operadores `-` y `/`, asociandoles las mismas precedencias que el `+` y el `*`, respectivamente.
+* Agregar después los operadores `&&` (AND), `||` (OR) para trabajar con booleanos, que deben tener mayor precedencia que los anteriores.
+* *Para pensar*: Si quisiéramos agregar el operador prefijo `!` (NOT), cambia mucho la cosa? Que precedencia habría que darle? Hacia donde agrupa?
