@@ -376,7 +376,7 @@ Pueden encontrar un ejemplo completo de este código en [el repositorio del grup
 ### Tarea
 
 * Extender la tarea del encuentro anterior para soportar *registros* y los operadores para la *suma* y *multiplicación* como vimos recién (Si necesitan un punto de donde empezar, pueden encontrar una implementación completa de la última tarea [acá](https://github.com/uqbar-taller-de-lenguajes/tdl-simple-parser).
-* Agregar también los operadores `-` y `/`, asociandoles las mismas precedencias que el `+` y el `*`, respectivamente.
+* Agregar también el operador `/`, asociandole la misma precedencia que el `*`.
 * Agregar después los operadores `&&` (AND), `||` (OR) para trabajar con booleanos, que deben tener mayor precedencia que los anteriores.
 * *Para pensar I*: Si quisiéramos agregar el operador prefijo `!` (NOT), cambia mucho la cosa? Que precedencia habría que darle? Hacia donde agrupa?
 * *Para pensar II*: Habiendo visto el acceso a registros, qué haría falta cambiar para tener envío de mensajes?
