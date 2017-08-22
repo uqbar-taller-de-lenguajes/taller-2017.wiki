@@ -371,7 +371,7 @@ Es importante notar que no es necesario crear un tipo de nodo diferente en el AS
 
 También cabe mencionar que los paréntesis y cualquier pieza sintáctica que determine una precedencia puede ser descartada al pasar al AST, dado que la estructura del árbol ya refleja el agrupamiento de las operaciones.
 
-Pueden encontrar un ejemplo completo de este código en [el repositorio del grupo](https://github.com/uqbar-taller-de-lenguajes/tdl-advanced-parsers).
+Pueden encontrar un ejemplo completo de este código en [el repositorio del grupo](https://github.com/uqbar-taller-de-lenguajes/tdl-advanced-parser).
 
 ### Tarea
 
