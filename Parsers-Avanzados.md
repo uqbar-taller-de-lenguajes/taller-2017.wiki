@@ -243,7 +243,7 @@ Como caso de estudio, podemos plantearnos cómo podemos extender el soporte bás
 0 + succ succ 0 + prev succ 0   // Esto es equivalente a escribir 0 + 2 + 0
 ```
 
-Copiando de forma naive lo que aprendimos hasta ahora, podemos llegar a una propuesta similar a la siguiente:
+A diferencia del caso anterior, la suma tendría una recursividad tanto a izquierda como a derecha, ya que cada valor a operar podría a su vez ser una suma. Como ya sabemos, la recursividad a derecha no es un problema, pero debemos evitar la recursividad a izquierda. Aplicando la regla de sustitución que ya vimos podemos llegar a una propuesta similar a la siguiente:
 
 ```javascript
 expression = operation
@@ -278,7 +278,7 @@ Por suerte es fácil solucionar esto, haciendo una modificación sutil, aunque i
 operation = primaryExpression ('+' primaryExpression)*
 ```
 
-La diferencia clave ahora es que `operation` representa a toda una cadena de adiciones y puede trabajar con todas las porciones al mismo tiempo. A la hora de procesar el modelo podemos generar el árbol correcto (sea asociando a izquierda o a derecha) haciendo un fold sobre el conjunto de términos.
+La diferencia clave ahora es que `operation` representa a toda una cadena de adiciones, en contraposición a una sola adición con el lado derecho ya asociado, y se puede seguir trabajando con todas las porciones al mismo tiempo sin impactar en la asociación de los parámetros. Luego, a la hora de procesar el modelo podemos generar el árbol correcto (sea asociando a izquierda o a derecha) haciendo un fold sobre el conjunto de términos.
 
 ### Precedencia
 
