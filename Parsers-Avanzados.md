@@ -292,7 +292,8 @@ Esto, en principio, funciona. Expresiones como `0 + 0 * 0 - 0` son procesadas co
 La precedencia entre operadores puede parecer en primera instancia una de las partes más confusas de la gramática de un lenguaje complejo; sin embargo vamos a ver que podemos describirlos con gramáticas que responden a un patrón bastante sencillo:
 
 ```javascript
-expresionesDePrecedenciaN = expresionesDePrecedenciaN-1 (operadoresDePrecedenciaN expresionesDePrecedenciaN-1)*
+expresionesDePrecedenciaN =
+expresionesDePrecedenciaN-1 (operadoresDePrecedenciaN expresionesDePrecedenciaN-1)*
 ```
 
 Podemos ver que, ahora mismo, nuestra gramática ya responde a este patrón definiendo dos niveles de precedencia: las expresiones "primarias" que definimos en un principio tienen una menor precedencia que la suma la resta y la multiplicación, lo cual quiere decir que las primeras van a agruparse "antes" que las últimas.
