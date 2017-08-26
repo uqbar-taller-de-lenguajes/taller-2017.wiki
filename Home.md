@@ -8,6 +8,7 @@ Acá vamos a ir dejando apuntes colaborativos tomados durante los encuentros, pa
 
 * [[Encuentro 01: Intro General|Intro General]]
 * [[Encuentro 02: Parsers Simples|Parsers Simples]]
+* [[Encuentro 03: Parsers Avanzados|Parsers Avanzados]]
 
 ## Projectos relevantes
 
