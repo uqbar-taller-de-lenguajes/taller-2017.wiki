@@ -18,6 +18,8 @@ Todo el código de referencia del taller se puede encontrar en [el grupo de Gith
 
 * [Parsers Simples](https://github.com/uqbar-taller-de-lenguajes/tdl-simple-parser): Algunos ejemplos y tareas sencillos desarrollados con pegjs.
 
+* [Parsers Avanzados](https://github.com/uqbar-taller-de-lenguajes/tdl-advanced-parser): Algunos ejemplos más complejos con recursividad.
+
 ## Roadmap
 
 Estos son los posibles temas (y sus dependencias) a cubrir en el taller:
