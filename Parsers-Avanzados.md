@@ -1,7 +1,3 @@
-
-
-### [[EN CONSTRUCCION]]
-
 ## Recapitulación rápida
 
 En el último encuentro habíamos empezado a usar `pegjs` para generar los parsers de algunas sintaxis sencillitas. En particular nos interesa la última que propusimos de tarea, que define un lenguaje muy sencillo que trabaja con booleanos (y posteriormente se extiende para incluir naturales):
