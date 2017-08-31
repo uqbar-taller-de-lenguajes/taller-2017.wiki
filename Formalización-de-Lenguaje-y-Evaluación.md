@@ -20,20 +20,26 @@ Arranquemos bien de abajo: **Sintaxis** y **Semantica**. Si bien ya discutimos q
 En encuentros previos discutimos cómo representar la *sintaxis* de un lenguaje (es decir, el conjunto de términos que lo conforman) utilizando **gramáticas**. Por ejemplo, uno de los primeros lenguajes que presentamos puede describirse de la siguiente manera:
 
 ```
-t ::= true
-    | false
-    | if t then t else t
+t ::=
+      true
+      false
+      if t then t else t
 ```
 
 En este ejemplo, la **meta-variable** `t` describe todas las posibles formas puede tomar un término. Por supuesto, cómo toda representación, viene de la mano de ciertas premisas que tenemos que aceptar de antemano (por ejemplo, que todas las apariciones de meta-variables tienen que sustituirse por términos validos para conformar un término válido). Esto no está escrito en ningún lado y la gramática en si no provee un mecanismo de cómo hacerlo, y está bien: ese no es su objetivo, sino que simplemente apunta a explicarle de la forma más clara y concisa cómo está constituida la estructura sintáctica del lenguaje a un lector que conoce las reglas.
 
 Si leemos un poco más, podemos aprender que hay muchas formas equivalentes de describir los términos de un lenguaje. De hecho, todas las siguientes son definiciones equivalentes del mismo lenguaje:
 
+---
+
 **Definición Inductiva**
 ```
 { true, false } ⊆ T;
 t₁ ∈ T, t₂ ∈ T, t₃ ∈ T ⇒ { if t₁ then t₂ else t₃ } ⊆ T;
 ```
+
+---
+
 
 **Definición por Reglas de Inferencia**
 ```
@@ -42,6 +48,8 @@ t₁ ∈ T, t₂ ∈ T, t₃ ∈ T ⇒ { if t₁ then t₂ else t₃ } ⊆ T;
 true ∈ T        false ∈ T        if t₁ then t₂ else t₃ ∈ T
 ```
 
+---
+
 **Definición Concreta**
 ```
 S₀   = Ø
@@ -49,6 +57,8 @@ Sₙ₊₁ = { true, false } ∪ { if t₁ then t₂ else t₃ | t₁, t₂, t�
 
 donde T es la unión de Sₙ ∀ n ∈ ℕ
 ```
+
+---
 
 La gramática que vimos al principio es simplemente una notación compacta de la definición *inductiva*. Ok, pero cuál representación es mejor? Bueno... Depende qué queramos hacer. Algunas definiciones responden preguntas que otras, para preservar una lectura más clara, dan por sentado (por ejemplo, en las tres variantes que presentamos se hace diferencia entre los sub-términos de `if-then-else`, llamándolos `t₁`, `t₂` y `t₃`, mientras que en la gramática se refiere a los tres simplemente como `t` y asume que el lector entiende que pueden ser términos distintos).
 
@@ -60,22 +70,65 @@ Por lo pronto, vamos a quedarnos con la representación de gramáticas que vimos
 
 ### Semántica
 
+Teniendo bien formalizada la sintaxis del lenguaje, es importante ahora encontrar una manera de asociar un significado a ella y describir cómo los términos son evaluados.
+
+Existen 3 enfoques básicos para esto:
+
+#### Semántica Operacional
+Este enfoque especifica el comportamiento de un lenguaje definiendo una **máquina abstracta** para él. Esta máquina parte de un estado inicial (que para muchos lenguajes simples puede ser simplemente un término) y, en base a un conjunto de reglas que describen cómo se transiciona de un estado a otro, realiza una serie finita de pasos.
+
+El significado de un término puede ser tomado cómo el estado final al que se llega aplicando la máquina a dicho término.
 
 
+#### Semántica Denotacional
+Este enfoque es más abstracto y consiste, básicamente, en definir un conjunto de funciones que mapeen cada término del lenguaje a un objeto matemático (como un número, función o conjunto) que modele su significado. Una ventaja de esta aproximación, es que, habiendo establecido estas relaciones, se pueden derivar propiedades para el lenguaje a partir de las propiedades del dominio semántico (es decir, si establezco que ciertos términos del lenguaje pueden ser modelados por una funciones, las reglas que rigen para las funciones también aplican a dichos términos).
+
+#### Semántica Axiomática
+Este es un enfoque más directo. En lugar de definir primero el comportamiento del lenguaje (proveyendo una semántica operacional o denotacional) y luego derivar leyes a partir de estas definiciones el método axiomático toma a las leyes mismas cómo la definición del lenguaje.
+
+El significado de un término es lo que puede probarse sobre él.
+
+Si bien el enfoque **Operacional** fue considerado inferior a los otros dos durante mucho tiempo por ser menos elegante y matemáticamente más débil, gradualmente se fue convirtiendo en el método preferido para definir lenguajes de programación por su simpleza y flexibilidad y la capacidad de lidiar mejor con problemas técnicos especialmente complejos (como concurrencia y no-determinismo).
+
+## Un Primer Lenguaje
+
+Transformemos la gramática que vimos en un lenguaje completo agregando una definición semántica sobre cómo evaluarlo:
+
+**Sintaxis**
+```
+t ::=
+      true
+      false
+      if t then t else t
+
+v ::=
+      true
+      false
+```
+
+**Evaluación**
+```
+if true then t₂ else t₃ → t₂                             [E-IFTRUE]
 
 
-lenguaje básico: booleanos
- - terminos y evaluación
+if false then t₂ else t₃ → t₃                            [E-IFFALSE]
+
+
+                   t₁ → t₁'                              [E-IF]
+――――――――――――――――――――――――――――――――――――――――――――――
+if t₁ then t₂ else t₃ → if t₁' then t₂ else t₃
+
+```
 
 definiciones básicas:
  - termino
  - valor
  - forma normal
 
-
-
-
+lo que las reglas no dicen es tan importante como lo que dicen.
 orden de evaluación, asociatividad y precedencia
+ejemplo de evaluación
+como representar los errores
 
 propiedades importantes:
  - convergencia
