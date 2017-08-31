@@ -126,8 +126,8 @@ En la sintaxis, las sustituciones asociadas a la meta-variable `t` (que define t
 Las reglas de evaluación introducen el meta-operador `→`, que puede leerse cómo *"...reduce en un paso a..."*, e indica que el término a la izquierda puede sustituirse por el término a la derecha.
 
 A su vez, estás reglas se presentan en 2 formas:
-- *Axiomas*: Aserciones sin condición que se dan siempre por ciertas (como *[E-IFTRUE]* e *[E-IFFALSE]*).
-- *Conclusiones* basadas en *Premisas*: Similar a la notación que vimos antes, una linea horizontal separa un conjunto de premisas que deben cumplirse para que una sustitución pueda tener lugar (en este caso, la regla *[E-IF]* puede leerse *"El término `if t₁ then t₂ else t₃` reduce a `if t₁' then t₂ else t₃` sii el término `t₁` reduce a `t₁'`"*).
+- **Axiomas**: Aserciones sin condición que se dan siempre por ciertas (como *[E-IFTRUE]* e *[E-IFFALSE]*).
+- **Conclusiones** dependientes de **Premisas**: Similar a la notación que vimos antes, una linea horizontal separa un conjunto de condiciones que deben cumplirse para que una sustitución pueda tener lugar (en este caso, la regla *[E-IF]* puede leerse *"El término `if t₁ then t₂ else t₃` reduce a `if t₁' then t₂ else t₃` sii el término `t₁` reduce a `t₁'`"*).
 
 **Nota:** Si les parece interesante cómo esto se asemeja a lo que se ve en Paradigmas en *Prolog*, googleen sobre la [Correspondencia Curry-Howard](https://en.wikibooks.org/wiki/Haskell/The_Curry%E2%80%93Howard_isomorphism) y se les va a volar la peluca.
 
@@ -135,16 +135,19 @@ Básicamente, estas reglas describen que transiciones son válidas durante la ev
 
 En un lenguaje bien definido, los **Valores** deben ser **Formas Normales** (noten que no hay ninguna regla para reducir `true` o `false`) y sólo los valores se consideran "resultados exitosos" de una ejecución; es decir, en un programa bien construido, sólo los **valores** pueden ser **Formas Normales**. Cualquier Forma Normal que no sea un Valor se considera un error del programa, al cual nos referimos coloquialmente diciendo que la máquina de ejecución "se atascó".
 
+### Orden de Evaluación, Asociatividad y Precedencia
 
-lo que las reglas no dicen es tan importante como lo que dicen.
-orden de evaluación, asociatividad y precedencia
-ejemplo de evaluación
+Miremos detenidamente las reglas de evaluación, teniendo en cuenta que lo que NO dicen es tan importante como lo que dicen.
+Podemos notar que *[E-IF]* es la única regla que puede aplicarse a un `if-then-else` cuya condición NO es un valor (`t` no puede ser un valor porque requiere que pueda sustituirse por otra cosa y los Valores son Formas Normales) y la sustitución que realiza consiste en hacer "avanzar" ese término. Eventualmente, dicho término va a convertirse en un valor y sólo entonces podrán aplicarse las reglas *[E-IFTRUE]* o *[E-IFFALSE]*. Hasta entonces los cuerpos del `if-then-else` no se transforma en absoluto; esto garantiza que la condición se evalúa antes que cualquiera de sus ramas.
 
+Un manejo cuidadoso de las sustituciones permite controlar la estrategia de evaluación junto con cualquier aspecto de la asociatividad o la precedencia que no haya quedado determinado por la sintaxis.
 
 
 propiedades importantes:
  - convergencia
  - ???
+
+ejercicio: reglas para evaluar "lazy" el if?
 
 cómo se prueba?
   prueba por inducción
