@@ -117,18 +117,30 @@ if false then t₂ else t₃ → t₃                            [E-IFFALSE]
                    t₁ → t₁'                              [E-IF]
 ――――――――――――――――――――――――――――――――――――――――――――――
 if t₁ then t₂ else t₃ → if t₁' then t₂ else t₃
-
 ```
 
-definiciones básicas:
- - termino
- - valor
- - forma normal
+Las definición del lenguaje se presenta dividida en dos secciones: la *sintaxis* y las *reglas de evaluación*.
+
+En la sintaxis, las sustituciones asociadas a la meta-variable `t` (que define todos los términos del lenguaje), están complementadas por una nueva meta-variable `v` que define los **valores** (un subconjunto especial de los términos).
+
+Las reglas de evaluación introducen el meta-operador `→`, que puede leerse cómo *"...reduce en un paso a..."*, e indica que el término a la izquierda puede sustituirse por el término a la derecha.
+
+A su vez, estás reglas se presentan en 2 formas:
+- *Axiomas*: Aserciones sin condición que se dan siempre por ciertas (como *[E-IFTRUE]* e *[E-IFFALSE]*).
+- *Conclusiones* basadas en *Premisas*: Similar a la notación que vimos antes, una linea horizontal separa un conjunto de premisas que deben cumplirse para que una sustitución pueda tener lugar (en este caso, la regla *[E-IF]* puede leerse *"El término `if t₁ then t₂ else t₃` reduce a `if t₁' then t₂ else t₃` sii el término `t₁` reduce a `t₁'`"*).
+
+**Nota:** Si les parece interesante cómo esto se asemeja a lo que se ve en Paradigmas en *Prolog*, googleen sobre la [Correspondencia Curry-Howard](https://en.wikibooks.org/wiki/Haskell/The_Curry%E2%80%93Howard_isomorphism) y se les va a volar la peluca.
+
+Básicamente, estas reglas describen que transiciones son válidas durante la evaluación para convertir un término a otro. Cuando un término no pueden ser evaluado con ninguna regla se dice que es una **Forma Normal** y denota el fin de la ejecución.
+
+En un lenguaje bien definido, los **Valores** deben ser **Formas Normales** (noten que no hay ninguna regla para reducir `true` o `false`) y sólo los valores se consideran "resultados exitosos" de una ejecución; es decir, en un programa bien construido, sólo los **valores** pueden ser **Formas Normales**. Cualquier Forma Normal que no sea un Valor se considera un error del programa, al cual nos referimos coloquialmente diciendo que la máquina de ejecución "se atascó".
+
 
 lo que las reglas no dicen es tan importante como lo que dicen.
 orden de evaluación, asociatividad y precedencia
 ejemplo de evaluación
-como representar los errores
+
+
 
 propiedades importantes:
  - convergencia
@@ -139,6 +151,8 @@ cómo se prueba?
   definición de orden
 
 agregamos numeros: terminos y sintaxis
+
+como representar los errores
 
 calculo lambda?
 
