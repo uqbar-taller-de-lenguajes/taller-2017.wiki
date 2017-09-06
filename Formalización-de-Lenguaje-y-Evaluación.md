@@ -142,19 +142,69 @@ Podemos notar que *[E-IF]* es la única regla que puede aplicarse a un `if-then-
 
 Un manejo cuidadoso de las sustituciones permite controlar la estrategia de evaluación junto con cualquier aspecto de la asociatividad o la precedencia que no haya quedado determinado por la sintaxis.
 
+**Ejercicio 2:** Desarrollar la evaluación del término `if if true then false else true then false else if true then true then false`.
 
-propiedades importantes:
- - convergencia
- - ???
+```
+―――――――――――――――――――――――――――――――――――― [E-IFTRUE]
+if true then false else true → false
+―――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― [E-IF]
+if if true then false else true then false else if true then true then false → if false then false else if true then true then false
 
-ejercicio: reglas para evaluar "lazy" el if?
+―――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― [E-IFFALSE]
+if false then false else if true then true then false → if true then true then false
 
-cómo se prueba?
-  prueba por inducción
-  definición de orden
+―――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― [E-IFTRUE]
+if true then true then false → true
+```
 
-agregamos numeros: terminos y sintaxis
+**Ejercicio 2:** Cambiar las reglas de evaluación para que el if evalúe sus cuerpos antes que su condición y evaluar el mismo término que el ejercicio anterior.
+[[TODO]]
+```
+```
 
+## Propiedades y Demostraciones
+
+Hay muchas propiedades que podría interesarnos verificar que un lenguaje cumple. Algunas de las más importantes son:
+* **Determinancia**:
+```
+Si t → t₁ y t → t₂ ⇒ t₁ = t₂
+```
+Esta regla puede leerse *"Para todo termino `t` si `t` puede reducirse utilizando dos pasos diferentes el término producido es el mismo"*. El corolario de esto es que, cuando esta propiedad se cumple, si existe más de una regla que pueda aplicarse a un término, no importa con cuál se reduzca, dado que el resultado será el mismo.
+
+* **Unicidad de Forma Normal**:
+```
+Si t →* v₁ y t →* v₂ ⇒ v₁ = v₂
+```
+El símbolo `→*` en esta regla puede leerse cómo *"reduce en multiples pasos a"*. Cumplir con esta propiedad implica que toda secuencia de pasos con la que se deriva un término termina llegando a la misma Forma Normal. Si esto no se cumple, quiere decir que algunos términos podrían, a veces, evaluarse a un resultado y a veces a otro.
+
+* **Confluencia**:
+```
+Si t →* t₁ y t →* t₂ ⇒ t₁ →* t₃ y t₂ →* t₃
+```
+Esta propiedad, también conocida como *Propiedad del Rombo*, plantea que si tengo un término que reduce a dos términos diferentes, entonces se espera que estos puedan volver a reducirse a un mismo término.
+
+* **Terminación**:
+Básicamente, un programa que "termina" es aquel para el cual existe un conjunto finito de pasos que llevan sus términos a una Forma Normal.
+
+
+No es difícil imaginarse como entender y poder verificar estas propiedades impacta en la implementación de un interprete. Pero, fuera de los casos obvios, cómo puedo estar seguro de que se cumplen? En una palabra: **[Inducción](https://es.wikipedia.org/wiki/Inducci%C3%B3n_matem%C3%A1tica#Demostraciones_por_inducci.C3.B3n)**.
+
+Es posible que estemos acostumbrados a pensar en la inducción como una herramienta para demostrar propiedades sobre conjuntos numéricos, pero lo cierto es que puede aplicarse sobre cualquier conjunto sobre el que se defina una relación de orden bien fundado. Y que era orden? Simplemente una relación `<` cualquiera que cumpla con ser:
+* **Reflexiva**: `a < a`
+* **Antisimetrica**: `Si b < a y a < b ⇒ a = b`
+* **Transitiva**: `Si a < b y b < c ⇒ a < c`
+
+Resulta que el conjunto de los términos de nuestro lenguaje cumplen con esto si decimos que **t₁ precede a t₂ si t₁ es subtérmino de t₂"**. Entonces, por ejemplo, podemos decir que `true` **<** `if true else true else false` **<** `if true then false else if true then true then false`.
+
+No vamos a ponernos a demostrar propiedades, pero la bibliografía está llena de ejemplos y demostraciones sobre muchisimas implementaciones distintas.
+
+**Ejercicio**: De forma intuitiva, cuáles de estas propiedades se cumplen para nuestro lenguaje? Y con el `if` que evalúa lazy?
+
+## Extendiendo el lenguaje: Números
+
+...
+
+programas erroneos succ false
 como representar los errores
 
 calculo lambda?
