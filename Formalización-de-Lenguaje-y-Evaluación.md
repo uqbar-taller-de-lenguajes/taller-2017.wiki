@@ -209,7 +209,7 @@ Es posible que estemos acostumbrados a pensar en la inducción como una herramie
 * **Antisimetrica**: `Si b < a y a < b ⇒ a = b`
 * **Transitiva**: `Si a < b y b < c ⇒ a < c`
 
-Resulta que el conjunto de los términos de nuestro lenguaje cumplen con esto si decimos que **t₁ precede a t₂ si t₁ es subtérmino de t₂"**. Entonces, por ejemplo, podemos decir que `true` **<** `if true else true else false` **<** `if true then false else if true then true then false`.
+Resulta que el conjunto de los términos de nuestro lenguaje cumplen con esto si decimos que **"t₁ precede a t₂ si t₁ es subtérmino de t₂"**. Entonces, por ejemplo, podemos decir que `true` **<** `if true else true else false` **<** `if true then false else if true then true then false`.
 
 No vamos a ponernos a demostrar propiedades, pero la bibliografía está llena de ejemplos y demostraciones sobre muchisimas implementaciones distintas.
 
