@@ -147,15 +147,15 @@ Un manejo cuidadoso de las sustituciones permite controlar la estrategia de eval
 ```
 if if true then false else true then false else if true then true then false
 
-――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― [E-IF]
+――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― [E-IF]
 
 if false then false else if true then true then false
 
-――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― [E-IFFALSE]
+――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― [E-IFFALSE]
 
 if true then true then false
 
-――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― [E-IFTRUE]
+――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― [E-IFTRUE]
 
 true
 ```
