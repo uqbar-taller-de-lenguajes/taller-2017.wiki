@@ -158,8 +158,20 @@ if true then true then false → true
 ```
 
 **Ejercicio 2:** Cambiar las reglas de evaluación para que el if evalúe sus cuerpos antes que su condición y evaluar el mismo término que el ejercicio anterior.
-[[TODO]]
 ```
+                   t₂ → t₂'                              [E-IFTHEN]
+――――――――――――――――――――――――――――――――――――――――――――――
+if t₁ then t₂ else t₃ → if t₁ then t₂' else t₃
+
+
+                   t₃ → t₃'                              [E-IFELSE]
+――――――――――――――――――――――――――――――――――――――――――――――
+if t₁ then t₂ else t₃ → if t₁ then t₂ else t₃'
+
+
+                   t₁ → t₁'                              [E-IF]
+――――――――――――――――――――――――――――――――――――――――――――――
+if t₁ then v₂ else v₃ → if t₁' then v₂ else v₃
 ```
 
 ## Propiedades y Demostraciones
@@ -202,11 +214,89 @@ No vamos a ponernos a demostrar propiedades, pero la bibliografía está llena d
 
 ## Extendiendo el lenguaje: Números
 
-...
+Ampliemos ahora la definición del lenguaje para incluir expresiones numéricas:
 
-programas erroneos succ false
-como representar los errores
+**Sintaxis**
+```
+t ::= ...
+      0
+      succ t
+      pred t
+      iszero t
+
+v ::= ...
+      nv
+
+nv ::=
+       0
+       succ nv
+```
+
+**Evaluación**
+```
+     t₁ → t₁'                                            [E-SUCC]
+――――――――――――――――――
+succ t₁ → succ t₁'
+
+
+pred 0 → 0                                               [E-PREDZERO]
+
+
+pred succ( nv) → nv                                      [E-PREDSUCC]
+
+
+     t₁ → t₁'                                            [E-PRED]
+――――――――――――――――――
+pred t₁ → pred t₁'
+
+
+iszero 0 → true                                          [E-ISZEROZERO]
+
+
+iszero (succ nv) → false                                 [E-ISZEROSUCC]
+
+
+       t₁ → t₁'                                          [E-IFTHEN]
+――――――――――――――――――――――
+iszero t₁ → iszero t₁'
+```
+
+
+**Ejercicio 1**: Usar las nuevas reglas para evaluar el programa: `if iszero pred succ 0 then succ succ 0 else pred false`.
+
+**Ejercicio 2**: Se siguen cumpliendo las propiedades que discutimos sobre el lenguaje?
+
+
+## Errores
+
+Si prestamos atención a las nuevas reglas, es posible ahora construir términos que no son valores pero tampoco pueden ser reducidos (Ej: `succ true`). Estos son los estados "erróneos" o "de atasco" en los que puede terminar la evaluación. Esto es lo que vuelve importante la definición de valores, permite distinguir entre una Forma Normal acceptable y una errónea.
+
+Alternativamente, es posible agregar un nuevo término que represente un "Estado Erróneo":
+
+**Sintaxis**
+```
+badnat ::=
+           wrong
+           true
+           false
+
+badbool ::=
+            wrong
+            nv
+```
+
+**Evaluación**
+```
+if badbool then t₁ else t₂ → wrong                       [E-IFWRONG]
+
+succ badnat → wrong                                      [E-SUCCWRONG]
+
+pred badnat → wrong                                      [E-PREDWRONG]
+
+iszero badnat → wrong                                    [E-ISZEROWRONG]
+```
+
+La mayoría de estos estados pueden prevenirse antes de evaluar. Más adelante vamos a aprender a hacer esto analizando los tipos de los términos.
+
 
 calculo lambda?
-
-tarea
