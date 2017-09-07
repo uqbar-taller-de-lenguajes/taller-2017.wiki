@@ -145,16 +145,19 @@ Un manejo cuidadoso de las sustituciones permite controlar la estrategia de eval
 **Ejercicio 2:** Desarrollar la evaluación del término `if if true then false else true then false else if true then true then false`.
 
 ```
-―――――――――――――――――――――――――――――――――――― [E-IFTRUE]
-if true then false else true → false
-―――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― [E-IF]
-if if true then false else true then false else if true then true then false → if false then false else if true then true then false
+if if true then false else true then false else if true then true then false
 
-―――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― [E-IFFALSE]
-if false then false else if true then true then false → if true then true then false
+――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― [E-IF]
 
-―――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― [E-IFTRUE]
-if true then true then false → true
+if false then false else if true then true then false
+
+――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― [E-IFFALSE]
+
+if true then true then false
+
+――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――― [E-IFTRUE]
+
+true
 ```
 
 **Ejercicio 2:** Cambiar las reglas de evaluación para que el if evalúe sus cuerpos antes que su condición y evaluar el mismo término que el ejercicio anterior.
