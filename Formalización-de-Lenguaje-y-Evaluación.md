@@ -304,6 +304,9 @@ La mayoría de estos estados pueden prevenirse antes de evaluar. Más adelante v
 
 ## Cálculo Lambda (No-Tipado)
 
+El Cálculo Lambda (o, mejor dicho, LOS Cálculos Lambda) son una herramienta interesante porque modelan una de las piezas centrales (y más flexibles) de la computación: La **Abstracción**. Variantes de estos cálculos se utilizan muchísimo para probar conceptos u analizar propiedades y son una de las construcciones más estudiadas en la bibliografía.
+
+Demos primero una definición básica para nuestro cálculo:
 
 **Sintaxis**
 ```
@@ -329,6 +332,8 @@ v t₂ → v t₂'
 
 (λx.t) v → [x ↦ v]t                                      [E-APPABS]
 ```
+
+[[TODO]]
 
 `x` es cualquier identificador
 
