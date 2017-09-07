@@ -302,4 +302,41 @@ iszero badnat → wrong                                    [E-ISZEROWRONG]
 La mayoría de estos estados pueden prevenirse antes de evaluar. Más adelante vamos a aprender a hacer esto analizando los tipos de los términos.
 
 
-calculo lambda?
+## Cálculo Lambda (No-Tipado)
+
+
+**Sintaxis**
+```
+t ::=
+      x
+      λx.t
+      t t
+
+v ::=
+      λx.t
+```
+
+**Evaluación**
+```
+   t₁ → t₁'                                              [E-APP1]
+――――――――――――――
+t₁ t₂ → t₁' t₂
+
+  t₂ → t₂'                                               [E-APP2]
+――――――――――――
+v t₂ → v t₂'
+
+
+(λx.t) v → [x ↦ v]t                                      [E-APPABS]
+```
+
+`x` es cualquier identificador
+
+`[x ↦ v]` significa
+
+se asume que cada nivel de  lambda tiene una variable con nombre distinto. Renombre beta
+
+el único valor es la lambda
+
+
+podemos extender el cálculo agregando abstracciones o representándolas con las ya existentes.
