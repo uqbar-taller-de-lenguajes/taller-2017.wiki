@@ -1,6 +1,3 @@
-
-## Cálculo Lambda (No-Tipado)
-
 El Cálculo Lambda (o, mejor dicho, LOS Cálculos Lambda) son una herramienta interesante porque modelan una de las piezas centrales (y más flexibles) de la computación: La **Abstracción**. Variantes de estos cálculos se utilizan muchísimo para probar conceptos u analizar propiedades y son una de las construcciones más estudiadas en la bibliografía.
 
 El término "Cálculo lambda" surge por la letra λ que se usa para la definición de una función anónima. Su gracia es que pudiendo definir funciones, se puede modelar cualquier otra abstracción, lo cual nos lleva a la formalización **denotacional** de una semática, en vez de la operacional que ya exploramos.
@@ -65,7 +62,11 @@ Ejemplo:
 (λa.λb.b) (λz.z) -- por β --> (λb.b)
 ```
 
+# Agregando abstracciones
+
 Podemos extender el cálculo, por ejemplo agregar los booleanos, agregando abstracciones como veníamos haciendo hasta ahora con el enfoque operacional (agregando cuáles son términos, cuáles son valores y qué reglas aplican para esos términos) o representándolas con las ya existentes, que sería enfoque denotacional.
+
+## Booleanos de Church
 
 Vamos a ir por este nuevo enfoque, viendo los Booleanos de Church, representando true y false con lambdas que tengan un comportamiento similar al que hubiéramos hecho:
 
@@ -74,7 +75,7 @@ true = λt.λf.t
 false = λt.λf.f
 ```
 
-Si fuéramos a hacer un if para trabajar con los booleanos, la primer idea que surge es: `if = λc.λs.λn.c s n`. Sin embargo, esto mismo podríamos pensarlo en Haskell como: `if c s n = c s n` que sabemos que point-free es lo mismo que `if c = c`, o sea `if = λc.c`... la identidad. O sea, que los booleanos de Church son su propio if. :mindblown:
+Si fuéramos a hacer un if para trabajar con los booleanos, la primer idea que surge es: `if = λc.λs.λn.c s n`. Sin embargo, esto mismo podríamos pensarlo en Haskell como: `if c s n = c s n` que sabemos que point-free es lo mismo que `if c = c`, o sea `if = λc.c`... la identidad. O sea, que los booleanos de Church son su propio if. #mindblown
 
 La naturaleza de los booleanos es descartar uno de dos caminos.
 
@@ -99,3 +100,77 @@ Ejercicios fáciles para validar que no nos perdimos:
 or = λi.λd.???
 not = λb.???
 ```
+
+Los booleanos son un tipo de dato algebráico, y todo tipo de dato algebráico requiere el constructor para cada tipo de valor y un segregador, pero en este caso como saber si algo es true no tiene mucho sentido, los valores son su propio segregador y por ende el true y el false son autocontenidos y no requieren de ninguna otra cosa para poder representar cualquier otra abstracción sobre booleanos.
+
+## Pares de Church
+
+Si queremos modelar un par, por ejemplo: `pair true false` tiene como primer elemento a true y como segundo a false. Podemos modelar al par y a sus accessors como:
+```
+pair = λf.λs.λb.b f s
+fst = λp.p true
+snd = λp.p false
+```
+La gracia de esto es que el par es capaz de almacenar información hasta el momento en el que sea necesario porque se lo aplica al accessor correspondiente.
+
+## Numerales de Church
+
+```
+c0 = λs.λz.z
+c1 = λs.λz.s z
+c2 = λs.λz.s (s z)
+c2 = λs.λz.s (s (s z))
+```
+Obviamente la idea no es definir todas las constantes para los números, dado que son infinitos, la idea es que se entienda el patrón y entendamos el tipo de un número: `(a -> a) -> a -> a`.
+
+Es conveniente pensar a los números como la serie de números que lo incluyen y sus anteriores, de modo que el número es su propia reducción.
+
+En general los números surgen de realizar operaciones con ellos, así que vamos a hacer el succ, que puede hacerse de más de una forma:
+```
+succ = λn.λs.λz.s (n s z)
+succ' = λn.λs.λz.n s (s z)
+```
+
+Ejercicios con complejidad creciente:
+```
+plus = λm.λn.(λs.λz.m s (n s z))
+times = λm.λn.m (plus n) c0    --- alternativamente: times = λm.λn.(λs.m (n s))
+power = λm.λn.m n
+iszero = λn.λs.λz.n (λx.false) true
+subs = λm.λn.n pred m  --- asumiendo que pred existe
+equal = λm.λn.and (iszero (subs m n)) (iszero (subs n m))
+```
+
+Y como para cerrar, la definición del pred sería:
+```
+pred = λm.fst (m ss zz)
+zz = pair c0 c0
+ss = λp.pair (snd p) (succ (snd p))
+```
+Esto hace que m veces, partiendo del cero, se busque el siguiente y se pase al otro elemento de la tupla, para eventualmente quedarnos con el primer elemento de la tupla que tiene las m-1 aplicaciones del número que nos pasaron (???).
+
+# Recursividad
+
+La única forma de representar algo infinito es de forma recursiva, y la complejidad que tiene es que al ser funciones anónimas, no pueden referenciarse a sí mismas. Supongamos que queremos hacer el factorial (y disponemos de todo lo anterior, que lo vamos a escribir bonito para no distraer del paso recursivo):
+```
+fact = λn.if n == 0 then 1 else n * ???
+```
+De ahí no podemos salir sin volver a llamar a fact, entonces surge el término omega (ω).
+```
+ω = (λx.x x) (λx.x x)
+```
+Que se puede reducir por β a `(λx.x x) (λx.x x)`, y es algo que todavía puede reducirse, por β... y no termina porque se sigue auto propagando. A partir de esto se define:
+```
+fix = λf.(λx.f (λy.x x y)) (λx.f (λy.x x y))
+```
+Que reduce a ω, pero cuya gracia es que recibe un `f` que permita que pueda terminar. Luego podemos hacer funciones recursivas de esta forma:
+```
+g = λf.<contiene un llamado a f>
+h = fix g
+```
+Y por ende el factorial se puede definir como:
+```
+g = λfact.λn.if n == 0 then 1 else n * fact (n-1)
+factorial = fix g
+```
+Y eso, mágicamente, funciona. Y no sólo es posible definirla y que termine, sino que en el proceso acarrea el resultado que necesitamos.
