@@ -36,17 +36,17 @@ v t₂ → v t₂'
 ```
 Para [E-APP1] y [E-APP2] no introdujimos nada nuevo, es la forma en la que tenemos de reducir la aplicación de términos que potencialmente incluyen otras aplicaciones, son pasos transicionales. La regla [E-APPABS] (también conocida como Reducción β) dice que la aplicación de una lambda con un valor se reduce al término que retorna la lambda reemplazando las apariciones de x en t por v.
 
-Por cómo están definidas las reglas, la evaluación va a comportarse como call-by-value en vez de call-by-name (que es lo que usa Haskell).
+Por cómo están definidas las reglas, la evaluación va a comportarse como *call-by-value* en vez de *call-by-name* (que es lo que usa Haskell).
 
-Término cerrado: todas las variables se encuentran ligadas (bounded) al contexto en el cual se usan
+**Término cerrado:** todas las variables se encuentran ligadas (bounded) al contexto en el cual se usan
 λx.x (sería la función id)
 
-Término abierto: existe al menos una variable libre (free), que sería z
+**Término abierto:** existe al menos una variable libre (free), que sería z
 λx.λy.y z
 
 El término abierto, si no se pone en un contexto en el cual z tenga sentido, va a llevar a una situación de atasco ya que ninguna regla de evaluación aplicará.
 
-Scopes: si bien podríamos idealmente trabajar con nombres de variables únicos en cada lambda, también existen términos como el siguiente: `(λx.x (λx.x)) (y z)`. En ese caso, al realizar el reemplazo con la Reducción β, deberíamos reemplazar `[x ↦ (y z)]`, pero no todas las x, ya que la x de la lambda de adentro se encuentra en otro scope, con lo cual quedaría `(y z) (λx.x)`. En definitiva hubiera sido lo mismo si el parámetro de la lambda de adentro hubiese tenido otro nombre (por ejemplo, `a`). A ese reemplazo de nombre de variable le llamamos Reducción α.
+**Scopes:** si bien podríamos idealmente trabajar con nombres de variables únicos en cada lambda, también existen términos como el siguiente: `(λx.x (λx.x)) (y z)`. En ese caso, al realizar el reemplazo con la Reducción β, deberíamos reemplazar `[x ↦ (y z)]`, pero no todas las x, ya que la x de la lambda de adentro se encuentra en otro scope, con lo cual quedaría `(y z) (λx.x)`. En definitiva hubiera sido lo mismo si el parámetro de la lambda de adentro hubiese tenido otro nombre (por ejemplo, `a`). A ese reemplazo de nombre de variable le llamamos Reducción α.
 
 El término `(y z) (λx.x)` no podrá seguir siendo reducido, ya que las variables `y` y `z` están libres, con lo cual llegamos a una forma normal que no es un valor, produciendo un atasco.
 
@@ -54,8 +54,7 @@ En general lo que no hay que perder de vista es que las lambdas son valores y no
 
 Las reglas para la evaluación no definen cómo agrupa la aplicación (que naturalmente esperaríamos que agrupe a izquierda), esa desambiguación debe incluirse en la definición de la sintaxis del lenguaje.
 
-Ejemplo:
-
+**Ejemplo:**
 ```
 (λx.λy.y x) (λz.z) (λa.λb.b) -- por β --> (λy.y (λz.z)) (λa.λb.b)
 (λy.y (λz.z)) (λa.λb.b) -- por β --> (λa.λb.b) (λz.z)
@@ -95,7 +94,7 @@ Pensando en cómo los booleanos descartan uno de los dos caminos, podemos defini
 and = λi.λd.i d i
 ```
 
-Ejercicios fáciles para validar que no nos perdimos:
+**Ejercicios fáciles para validar que no nos perdimos:**
 ```
 or = λi.λd.???
 not = λb.???
@@ -147,6 +146,7 @@ pred = λm.fst (m ss zz)
 zz = pair c0 c0
 ss = λp.pair (snd p) (succ (snd p))
 ```
+
 Esto hace que m veces, partiendo del cero, se busque el siguiente y se pase al otro elemento de la tupla, para eventualmente quedarnos con el primer elemento de la tupla que tiene las m-1 aplicaciones del número que nos pasaron (???).
 
 # Recursividad
