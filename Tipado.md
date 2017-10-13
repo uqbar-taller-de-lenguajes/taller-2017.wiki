@@ -59,6 +59,7 @@ iszero t₁ → iszero t₁'
 
 Vamos a complementar estas definiciones con una definición de tipos para los términos:
 
+**Tipado**
 ```
 T ::=
       Bool
@@ -85,7 +86,7 @@ pred t : Nat
     t: Nat                                               [T-ISZERO]
 ―――――――――――――――
 iszero t : Bool
-´´´
+```
 
 Como podemos ver, modelar estas reglas no es muy distinto a lo que venimos haciendo hasta ahora: Simplemente describimos, para cada término, la asociación al tipo al que pertenece. El proceso de realizar un chequeo de tipos no es distinto al de evaluación: Simplemente aplicamos las reglas sobre la expresión deseada hasta que, o bien llegamos a un tipo definido, o bien nos atascamos (en cuyo caso decimos que la expresión "no tipa"). De esto se desprende que consideramos que un término `t` es *Tipable* o *Tipa Bien* si existe algún `T` tal que `t:T`.
 
