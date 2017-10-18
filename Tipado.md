@@ -167,13 +167,279 @@ x:T ∊ Γ                                                  [T-VAR]
 
 ## Extensiones Simples
 
-- Unit
-- Sequence (;)
-- Wildcard (_)
-- Ascription (as)
-- Let
-- Pairs => Tuples => Records
-- Sums => Variants (ej: Option) => Enums
+### Unit
+
+Unit es un tipo al cual pertenece un único valor y suele utilizarse como tipo de retorno para operaciones cuyo resultado no importa.
+
+
+**Sintaxis**
+```
+t ::= ...
+      unit
+
+v ::= ...
+      unit
+
+T ::= ...
+      Unit
+```
+
+**Tipado**
+```
+Γ ⊢ unit : Unit                                          [T-UNIT]
+```
+
+### Secuenciamiento
+
+Teniendo `Unit` como tipo podemos modelar expresiones cuyo resultado no importa y sólo se evalúan por los efectos que producen. Podemos pensar al **Secuenciamiento* como un operador sintáctico (';') que combina dos expresiones y retorna otra expresión que al ser evaluada evalúa las dos expresiones originales en orden, descartando el resultado de la primera y retornando el de la segunda.
+
+Para esto no es necesario introducir nuevos tipos ni reglas de evaluación, simplemente alcanza con plantear la siguiente invariante (o regla de re-escritura):
+
+```
+t₁;t₂ ≝ (λ_:Unit.t₂) t₁
+```
+
+Noten que, por las reglas de tipado de las Abstracciones, sólo puedo ignorar el resultado de términos de tipo `Unit` (es decir, a la izquierda de un `;`, sólo puedo tener una expresión de tipo `Unit`). Esto refuerza la separación entre operaciones con efecto y consultas.
+
+### Adscripción
+
+La **Adscripción** introduce en el lenguaje la capacidad de explicitar en el código el tipo de un término cualquiera.
+
+**Sintaxis**
+```
+t ::= ...
+      t as T
+```
+
+**Evaluación**
+```
+v₁ as T → v₁                                             [E-ASCRIBE]
+
+     t₁ → t₁'                                            [E-ASCRIBE1]
+――――――――――――――――――
+t₁ as T → t₁' as T
+```
+
+**Tipado**
+```
+  Γ ⊢ t : T                                              [T-ASCRIBE]
+――――――――――――――
+Γ ⊢ t as T : T
+```
+
+Ojo! No hay que confundir esto con un **casteo**. Si prestan atención a la regla de tipado `[T-ASCRIBE]` pueden ver que un tipo `T` sólo puede ser asociado a un término de tipo `T`.
+
+Ahora mismo no parece una herramienta especialmente útil, pero vamos a sacarle jugo más adelante...
+
+### Definiciones Locales
+
+A veces puede ser útil darle un nombre a un término en cierto contexto, especialmente trabajando con funciones anónimas. Las definiciones locales permiten acotar el scope de los nombres en el programa y evaluar una única vez un término que se usa en varios lugares.
+
+**Sintaxis**
+```
+t ::= ...
+      let x = t in t
+```
+
+**Evaluación**
+```
+let x=v in t → [x↦v]t                                    [E-LETV]
+
+            t₁ → t₁'                                     [E-LET]
+――――――――――――――――――――――――――――――――
+let x=t₁ in t₂ → let x=t₁' in t₂
+```
+
+**Tipado**
+```
+Γ ⊢ t₁:T₁    Γ,x:T₁ ⊢ t₂:T₂                              [T-APP]
+―――――――――――――――――――――――――――
+  Γ ⊢ let x=t₁ in t₂ : T₂
+```
+
+### Pares
+
+Recordando lo que hicimos en encuentros anteriores podemos introducir (y ahora, tipar) algunas estructuras más complejas. Empecemos por los Pares (o Tupla de aridad 2).
+
+**Sintaxis**
+```
+t ::= ...
+      {t,t}
+      t.1
+      t.2
+
+v ::= ...
+      {v,v}
+
+T ::= ...
+      TxT
+```
+
+**Evaluación**
+```
+{v₁,v₂}.1 → v₁                                           [E-PAIRBETA1]
+
+{v₁,v₂}.2 → v₂                                           [E-PAIRBETA2]
+
+  t → t'                                                 [E-PROJ1]
+――――――――――
+t.1 → t'.1
+
+  t → t'                                                 [E-PROJ2]
+――――――――――
+t.2 → t'.2
+
+     t₁ → t₁'                                            [E-PAIR1]
+――――――――――――――――――
+{t₁,t₂} → {t₁',t₂}
+
+     t₂ → t₂'                                            [E-PAIR2]
+――――――――――――――――――
+{v₁,t₂} → {v₁,t₂'}
+```
+
+**Tipado**
+```
+ Γ ⊢ t₁:T₁    Γ ⊢ t₂:T₂                                  [T-PAIR]
+―――――――――――――――――――――――
+  Γ ⊢ {t₁,t₂} : T₁xT₂
+
+Γ ⊢ t: T₁xT₂                                             [T-PROJ1]
+――――――――――――
+Γ ⊢ t.1 : T₁
+
+Γ ⊢ t: T₁xT₂                                             [T-PROJ2]
+――――――――――――
+Γ ⊢ t.2 : T₂
+```
+
+Probablemente no sea necesario explicar cómo funciona una Dupla pero cabe resaltar un par de detalles:
+ - Los elementos de una Dupla están "ordenados". No es lo mismo una tupla de tipo `IntxString` que una de tipo `StringxInt`.
+ - Una Dupla se compone de *Valores* y, antes de poder proyectar cualquiera de ellos se debe evaluar todo su contenido lo cual ocurre en orden de izquierda a derecha, es decir, no puedo acceder a la posición 1 de una Dupla si el contenido de la posición 2 se atasca.
+
+### Tuplas
+
+No es difícil imaginarse que nuestra definición para tuplas de aridad 2 puede generalizarse para cualquier aridad N. La parte más incomoda es establecer una forma de escritura para la formalización:
+
+**Sintaxis**
+```
+t ::= ...
+      {tᵢ}    // Para todo i ∈ 1..N
+      t.i
+
+v ::= ...
+      {vᵢ}
+
+T ::= ...
+      {Tᵢ}
+```
+
+**Evaluación**
+```
+{vᵢ}.j → vⱼ   // Para j ∈ 1..i                           [E-PROJTUPLE]
+
+  t → t'                                                 [E-PROJ]
+――――――――――
+t.j → t'.j
+
+        tⱼ → tⱼ'          // Para i ∈ 1..j, k ∈ j..N     [E-TUPLE]
+――――――――――――――――――――――――
+{vᵢ,tⱼ,tₖ} → {vᵢ,tⱼ',tₖ}
+```
+
+**Tipado**
+```
+for each i Γ ⊢ tᵢ:Tᵢ                                     [T-TUPLE]
+――――――――――――――――――――
+  Γ ⊢ {tᵢ} : {Tᵢ}
+
+Γ ⊢ t: {Tᵢ}     // Para j ∈ 1..i                         [T-PROJ]
+――――――――――――
+Γ ⊢ t.j : Tⱼ
+```
+
+### Registros
+
+Por último, podemos pensar en los **Registros** como tuplas donde cada aridad tiene asociada una *etiqueta* `l` en lugar de un número entero.
+
+**Sintaxis**
+```
+t ::= ...
+      {lᵢ=tᵢ}    // Para todo i ∈ 1..N
+      t.l
+
+v ::= ...
+      {lᵢ=vᵢ}
+
+T ::= ...
+      {lᵢ:Tᵢ}
+```
+
+**Evaluación**
+```
+{lᵢ=vᵢ}.lⱼ → vⱼ                                          [E-PROJRCD]
+
+  t → t'                                                 [E-PROJ]
+――――――――――
+t.l → t'.l
+
+                 tⱼ → tⱼ'                                [E-RCD]
+――――――――――――――――――――――――――――――――――――――――――
+{lᵢ=vᵢ,lⱼ=tⱼ,lₖ=tₖ} → {lᵢ=vᵢ,lⱼ=tⱼ',lₖ=tₖ}
+```
+
+**Tipado**
+```
+for each i Γ ⊢ tᵢ:Tᵢ                                     [T-RCD]
+―――――――――――――――――――――
+Γ ⊢ {lᵢ=tᵢ} : {lᵢ:Tᵢ}
+
+Γ ⊢ t: {lᵢ:Tᵢ}                                           [T-PROJ]
+――――――――――――――
+Γ ⊢ t.lⱼ : Tⱼ
+```
+
+### Variantes
+
+Las **Variantes** (o *Uniones Disjuntas de Tipos*) permiten definir valores que pueden tomar diferentes formas. Esto permite trabajar con datos heterogéneos y es especialmente útil en contextos donde no hay herencia de tipos.
+
+**Sintaxis**
+```
+t ::= ...
+      <l=t> as T
+      case t of <lᵢ=xᵢ> ⇒ tᵢ
+
+T ::= ...
+      <lᵢ:Tᵢ>
+```
+
+**Evaluación**
+```
+case (<lⱼ=vⱼ> as T) of <lᵢ=xᵢ>⇒tᵢ  →  [xⱼ↦vⱼ]tⱼ          [E-CASEVARIANT]
+ 
+                   t → t'                                [E-CASE]
+――――――――――――――――――――――――――――――――――――――――――――
+case t of <lᵢ=xᵢ>⇒tᵢ → case t' of <lᵢ=xᵢ>⇒tᵢ
+
+          tᵢ → tᵢ'                                       [E-VARIANT]
+――――――――――――――――――――――――――――
+<lᵢ=tᵢ> as T → <lᵢ=tᵢ'> as T
+```
+
+**Tipado**
+```
+           Γ ⊢ tⱼ:Tⱼ                                     [T-VARIANT]
+――――――――――――――――――――――――――――――――
+Γ ⊢ <lⱼ=tⱼ> as <lᵢ:Tᵢ> : <lᵢ:Tᵢ>
+
+Γ ⊢ t: <lᵢ:Tᵢ>     for each i Γ,xᵢ:Tᵢ ⊢ tᵢ: T            [T-PROJ]
+―――――――――――――――――――――――――――――――――――――――――――――
+      Γ ⊢ case t of <lᵢ=xᵢ>⇒tᵢ : T
+```
+
+Si uno no está habituado a esta abstracción puede parecer medio compleja, pero en realidad es bastante simple:
+
+
 - Recursión General: fixed no tipa en el calculo simplemente tipado
 - Lists
 - Referencias (Estado!)
