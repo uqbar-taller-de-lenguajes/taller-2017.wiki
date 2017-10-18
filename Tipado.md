@@ -437,12 +437,32 @@ case t of <lᵢ=xᵢ>⇒tᵢ → case t' of <lᵢ=xᵢ>⇒tᵢ
       Γ ⊢ case t of <lᵢ=xᵢ>⇒tᵢ : T
 ```
 
-Si uno no está habituado a esta abstracción puede parecer medio compleja, pero en realidad es bastante simple:
+Si uno no está habituado a esta abstracción puede parecer medio compleja, pero en realidad es bastante simple: Se define un tipo compuesto a partir de un conjunto de posibles "etiquetas" (una para cada forma). Luego, a la hora de usar un elemento, tenemos que especificar que hacer en caso de que dicho valor tenga cada una de las posibles formas.
 
+Por ejemplo, el siguiente código definiría el tipo Maybe[Int]:
+```
+  // Esto quiere decir que un término de tipo MaybeNat puede tomar una de dos formas:
+  // O bien es un <none=x>, donde x es de tipo Unit o bien es un <some=x> donde x es de tipo Nat
+  MaybeNat = <none:Unit, some:Nat>
 
-- Recursión General: fixed no tipa en el calculo simplemente tipado
-- Lists
+  // Dado un MaybeNat podemos usar la expresión case para trabajar con cada una de sus posibles formas.
+  isEmpty = λx:MaybeNat.case x of
+    <none=u> ⇒ true
+  | <some=v> ⇒ false
+
+  // También podemos construir un término de tipo MaybeNat asociando una etiqueta a su valor y adscribiéndolo.
+  map = λf:Nat→Nat.λx:MaybeNat.case x of
+    <none=u> ⇒ <none=unit> as MaybeNat
+  | <some=v> ⇒ <some=f v> as MaybeNat
+
+  filter = λf:Nat→Bool.λx:MaybeNat.case x of
+    <none=u> ⇒ <none=unit> as MaybeNat
+  | <some=v> ⇒ if f v then <some=v> as MaybeNat else <none=unit> as MaybeNat
+``` 
+
 - Referencias (Estado!)
 - Excepciones
+- Recursión General: fixed no tipa en el calculo simplemente tipado
+- Lists
 
 ## Y ahora? (para la próxima): Subtipado
