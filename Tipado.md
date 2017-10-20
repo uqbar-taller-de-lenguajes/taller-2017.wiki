@@ -1,12 +1,16 @@
 # [[<<En Construcción>>]]
 
 ## Formalizando el Tipado
- - la idea de tipo que aprendimos en Paradigmas => Ahora un error de tipos es una forma normal que no es un valor. 
- - las herramientas son similares
- - tipado vs. subtipado
-  - tipado: relación entre expresión entre términos y tipos
-  - subtipado: relación entre tipos
 
+Vamos a llamar "**Error de Tipo**" a la situación en la cual no se puede aplicar ninguna regla de evaluación sobre un término válido del lenguaje que no es un valor (Es decir, una forma normal que no es un valor == atasco == error de tipos). El corolario de esto es que, si un término válido no tiene errores de tipo no debería atascarse. 
+
+La idea es desarrollar un mecanismo que nos permita detectar esta situación sin tener que evaluar la expresión en cuestión.
+
+Las herramientas que vamos a usar para esto son similares a las que usamos para evaluar: Vamos a pensar un conjunto de reglas que al aplicarse determinan el tipo de un término.
+
+Este análisis puede ser bastante complejo, de hecho en general se divide en dos chequeos diferentes: **Tipado** y **Subtipado**.
+ - La relación de **Tipado** se da entre una expresión y un tipo.
+ - El **Subtipado** relaciona exclusivamente tipos, no expresiones. Este analisis puede ser más complejo y vamos a dejarlo para más adelante.
 
 ## Tipando las Expresiones Aritméticas
 
@@ -102,9 +106,9 @@ iszero 0 : Bool              0 : Nat            pred 0: Nat
 ```
 
 ## Propiedades Importantes
-  - Unicidad: Cada término tiene, como máximo, un único tipo.
-  - Progreso: Un término bien tipado no es un atasco (o es un valor o se puede aplicar un paso de evaluación).
-  - Preservación: Si se aplica un paso de evaluación a un término bien tipado, el término resultante también es bien tipado.
+  - **Unicidad**: Cada término tiene, como máximo, un único tipo.
+  - **Progreso**: Un término bien tipado no es un atasco (o es un valor o se puede aplicar un paso de evaluación).
+  - **Preservación**: Si se aplica un paso de evaluación a un término bien tipado, el término resultante también es bien tipado.
   Se desprende que un término bien tipado no se atasca.
   Esto quiere decir que si se demuestra Progreso y Preservación el sistema de tipos es **Seguro**.
 
@@ -460,9 +464,203 @@ Por ejemplo, el siguiente código definiría el tipo Maybe[Int]:
   | <some=v> ⇒ if f v then <some=v> as MaybeNat else <none=unit> as MaybeNat
 ``` 
 
-- Referencias (Estado!)
-- Excepciones
-- Recursión General: fixed no tipa en el calculo simplemente tipado
-- Lists
+### Referencias
 
-## Y ahora? (para la próxima): Subtipado
+Las herramientas que venimos aplicando pueden utilizarse para modelar la *alocación*, *reasignación* y *dereferencia* de referencias (o *punteros*) que normalmente se utilizan para modificar un estado global.
+
+Para eso, necesitamos agregar alguna representación para el storage. Una forma simple es pensar en un "mapa" `µ` que asocie etiquetas `l` a valores `v`. También tenemos que pensar en los tipos de las cosas que almacenamos. Entonces, vamos a complementar nuestro dominio de tipos `Γ` con un nuevo conjunto `Σ` que representa el tipo de los valores asociados a cada etiqueta almacenada en el storage.
+
+El problema es que, dado que cualquier función podría potencialmente cambiar el estado global, tenemos que modificar las reglas que planteamos hasta ahora para reflejar esto:
+
+```
+     t₁|µ → t₁'|µ'                                       [E-APP1]
+―――――――――――――――――――――――
+t₁ t₂ | µ → t₁' t₂ | µ'
+
+     t₂|µ → t₂'|µ'                                       [E-APP2]
+―――――――――――――――――――――――
+v₁ t₂ | µ → v₁ t₂' | µ'
+
+(λx:T.t) v | µ → [x ↦ v]t | µ                            [E-APPABS]
+```
+
+El cambio es simple, pero no menor: En cada aplicación tomamos, no solamente el resultado, sino el nuevo estado de `µ` como dominio para el siguiente paso.
+
+
+**Sintaxis**
+```
+t ::= ...
+      ref t      // Creación de Referencia (alocación)
+      !t         // Dereferencia (acceso al contenido)
+      t:=t       // Asignación
+      l          // Ubicación en Storage
+
+v ::= ...
+      l
+
+T ::= ...
+      Ref T
+
+µ ::=
+      ø
+      µ,l=v
+
+Σ ::=
+      ø
+      Σ,l:T
+```
+
+**Evaluación**
+1```
+          l ∉ µ                                           [E-REFV]
+―――――――――――――――――――――――――――――
+ref v | µ   →   l | (µ,l ↦ v)
+
+        t|µ → t'|µ'                                       [E-REF]
+――――――――――――――――――――――――――
+ref t | µ   →   ref t' | µ
+
+ µ(l) = v                                                 [E-DEREFLOC]
+――――――――――
+!l|µ → v|µ
+
+ t|µ → t'|µ'                                              [E-DEREF]
+――――――――――――
+!t|µ → !t'|µ
+
+l:=v | µ  →  unit | [l↦v]µ                                [E-ASSIGN]
+
+       t₁|µ → t₁'|µ'                                      [E-ASSIGN1]
+――――――――――――――――――――――――――
+t₁:=t₂| µ   →   t₁':=t₂| µ'
+
+       t2|µ → t2'|µ'                                      [E-ASSIGN2]
+――――――――――――――――――――――――――
+v₁:=t₂| µ   →   v₁:=t₂'| µ'
+```
+
+**Tipado**
+```
+  Σ(l) = T                                               [T-LOC]
+―――――――――――――
+Γ|Σ ⊢ l:Ref T
+
+     Γ|Σ ⊢ t:T                                           [T-REF]
+―――――――――――――――――――
+Γ|Σ ⊢ ref t : Ref T
+
+Γ|Σ ⊢ t:Ref T                                            [T-DEREF]
+―――――――――――――
+Γ|Σ ⊢ !t : T
+
+Γ|Σ ⊢ t₁:Ref T   Γ|Σ ⊢ t₂:T                              [T-ASSIGN]
+―――――――――――――――――――――――――――
+    Γ|Σ ⊢ t₁:=t₂ : Unit
+```
+
+### Excepciones
+
+En otros encuentros vimos cómo se puede incorporar el manejo de errores al mecanismo de evaluación. Sin embargo, solamente planteamos una forma de continuar los casos de atasco, agregando reglas de evaluación que retornen un valor `error`. Dicho enfoque, si bien interesante, no es especialmente útil para el programador porque no ofrece una forma de manejar el error, generarlo a voluntad o agregar información que permita entenderlo mejor.
+
+Un manejo más avanzado permite "lanzar" cualquier valor de tipo `E` y manejarlo similar a cómo se hace en varios lenguajes orientados a objetos sin dejar de chequear los tipos.
+
+**Sintaxis**
+```
+t ::= ...
+      raise t
+      try t with t
+```
+
+**Evaluación**
+```
+(raise v) t → raise v                                    [E-APPRAISE1]
+
+v₁ (raise v₂) → raise v₂                                 [E-APPRAISE2]
+
+      t → t'                                             [E-RAISE]
+――――――――――――――――――
+raise t → raise t'
+
+raise (raise v) → raise v                                [E-RAISERAISE]
+
+try v with t → v                                         [E-TRYV]
+
+try raise v with t → t v                                 [E-TRYRAISE]
+
+            t₁ → t₁'                                     [E-RAISE]
+――――――――――――――――――――――――――――――――
+try t₁ with t₂ → try t₁' with t₂
+```
+
+**Tipado**
+```
+  Γ ⊢ t:E                                                [T-EXN]
+―――――――――――――
+Γ ⊢ raise t:T
+
+Γ ⊢ t₁:T  Γ ⊢ t₂ : E→T                                   [T-TRY]
+――――――――――――――――――――――
+Γ ⊢ try t₁ with t₂ : T
+```
+
+El tipo `E` puede ser cualquier tipo que elijamos para representar los errores, incluyendo Nat (códigos de error), String (descripciones textuales del problema) o incluso un tipo variante:
+
+```
+E = <divideByZero: Unit, overflow: Unit, fileNotFound: String, ...>
+```
+
+### Recursión General
+
+Como mencionamos el encuentro anterior, la expresión `fix`, usada para crear abstracciones recursivas, no puede ser tipada en el Cálculo Lambda Simplemente Tipado. Eso quiere decir que no podemos tener recursividad? No! Lo que podemos hacer es la trampa que hacemos siempre: Si no podemos definir algo en termino de las herramientas que tenemos podemos extender el lenguaje con una abstracción primitiva:
+
+**Sintaxis**
+```
+t ::= ...
+      fix t
+```
+
+**Evaluación**
+```
+fix (λx:T.t) → [x ↦ (fix (λx:T.t))]t                     [E-FIXBETA]
+
+    t → t'                                               [E-FIX]
+――――――――――――――
+fix t → fix t'
+```
+
+**Tipado**
+```
+  Γ ⊢ t:T→T                                              [T-FIX]
+――――――――――――
+Γ ⊢ fix t :T
+```
+
+Esta definición puede usarse igual que la expresión `fix` presentada anteriormente. Incluso podemos crear una variante de la expresión `let-in` para expresiones recursivas que la aplique sin que el programador lo vea: 
+
+```
+letrec x:T = t₁ in t₂ ≝ let x = fix (λx:T.t₁) in t₂
+```
+
+Un ejemplo de uso sería así:
+
+```
+letrec factorial : Nat→Nat =
+  λn:Nat.if m == 0 then 1 else m * (factorial (m - 1))
+in factorial 5
+```
+
+Noten que la variable `factorial` puede utilizarse **en la definición** de `factorial`! Esto se debe a que el código anterior se reescribe a:
+
+```
+let factorial = fix (
+  λfactorial:Nat→Nat.
+    λn:Nat.if m == 0 then 1 else m * (factorial (m - 1))
+) in factorial 5
+```
+
+Si prestan atención, van a notar que todas las apariciones de `factorial` antes del `in` se refieren al parámetro de la lambda que el fix va a proveer y no a la variable definida por el let.
+El precio de poder definir esta re-escritura es que la expresión `letrec-in`, a diferencia del `let-in` debe incluir el tipo en su sintaxis.
+
+## Tarea
+ - Intentar definir las listas de naturales como una Variante de tipo.
+ - Aplicar las ideas que vimos hoy para definir las listas de tipo variable (es decir Lista[T]) extendiendo la sintaxis, evaluación y tipado del lenguaje. Implementar ambos constructores (Cons y Nil) y las operaciones isnil, head y tail.
