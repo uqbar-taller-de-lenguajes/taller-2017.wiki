@@ -1,5 +1,3 @@
-# [[<<En Construcción>>]]
-
 ## Formalizando el Tipado
 
 Vamos a llamar "**Error de Tipo**" a la situación en la cual no se puede aplicar ninguna regla de evaluación sobre un término válido del lenguaje que no es un valor (Es decir, una forma normal que no es un valor == atasco == error de tipos). El corolario de esto es que, si un término válido no tiene errores de tipo no debería atascarse. 
