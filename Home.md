@@ -11,6 +11,7 @@ Acá vamos a ir dejando apuntes colaborativos tomados durante los encuentros, pa
 * [[Encuentro 03: Parsers Avanzados|Parsers Avanzados]]
 * [[Encuentro 04: Formalización de Lenguaje y Evaluación|Formalización de Lenguaje y Evaluación]]
 * [[Encuentro 05: Cálculo Lambda (No Tipado)|Cálculo Lambda (No Tipado)]]
+* [[Encuentro 06: Tipado | Tipado]]
 
 ## Projectos relevantes
 
