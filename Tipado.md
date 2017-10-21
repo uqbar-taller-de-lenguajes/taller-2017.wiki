@@ -516,7 +516,7 @@ ref v | µ   →   l | (µ,l ↦ v)
 
         t|µ → t'|µ'                                       [E-REF]
 ――――――――――――――――――――――――――
-ref t | µ   →   ref t' | µ
+ref t | µ   →   ref t' | µ'
 
  µ(l) = v                                                 [E-DEREFLOC]
 ――――――――――
@@ -524,7 +524,7 @@ ref t | µ   →   ref t' | µ
 
  t|µ → t'|µ'                                              [E-DEREF]
 ――――――――――――
-!t|µ → !t'|µ
+!t|µ → !t'|µ'
 
 l:=v | µ  →  unit | [l↦v]µ                                [E-ASSIGN]
 
