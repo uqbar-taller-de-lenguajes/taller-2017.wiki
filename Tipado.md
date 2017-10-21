@@ -643,7 +643,7 @@ Un ejemplo de uso sería así:
 
 ```
 letrec factorial : Nat→Nat =
-  λn:Nat.if m == 0 then 1 else m * (factorial (m - 1))
+  λm:Nat.if m == 0 then 1 else m * (factorial (m - 1))
 in factorial 5
 ```
 
@@ -652,7 +652,7 @@ Noten que la variable `factorial` puede utilizarse **en la definición** de `fac
 ```
 let factorial = fix (
   λfactorial:Nat→Nat.
-    λn:Nat.if m == 0 then 1 else m * (factorial (m - 1))
+    λm:Nat.if m == 0 then 1 else m * (factorial (m - 1))
 ) in factorial 5
 ```
 
